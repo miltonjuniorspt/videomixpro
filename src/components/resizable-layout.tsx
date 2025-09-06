@@ -28,6 +28,9 @@ export function ResizableLayout({ panels }: ResizableLayoutProps) {
   }));
 
   const getInitialLayout = () => {
+    if (typeof window === 'undefined') {
+      return defaultLayout;
+    }
     try {
       const savedLayout = localStorage.getItem('mixer-layout');
       return savedLayout ? JSON.parse(savedLayout) : defaultLayout;
@@ -41,6 +44,9 @@ export function ResizableLayout({ panels }: ResizableLayoutProps) {
 
   useEffect(() => {
     setIsMounted(true);
+    // setLayout is already initialized with localStorage, 
+    // but we could force a re-read here if needed.
+    // setLayout(getInitialLayout()); 
   }, []);
 
   const handleLayoutChange = (newLayout: RGL.Layout[]) => {
