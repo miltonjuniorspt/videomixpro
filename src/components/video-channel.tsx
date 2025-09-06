@@ -191,9 +191,9 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
       },
       setEq: (eq: EqState) => {
         const maxGain = 20;
-        if(lowShelfNodeRef.current) lowShelfNodeRef.current.gain.value = eq.low / 100 * maxGain;
-        if(midPeakingNodeRef.current) midPeakingNodeRef.current.gain.value = eq.mid / 100 * maxGain;
-        if(highShelfNodeRef.current) highShelfNodeRef.current.gain.value = eq.high / 100 * maxGain;
+        if(lowShelfNodeRef.current) lowShelfNodeRef.current.gain.value = eq.low;
+        if(midPeakingNodeRef.current) midPeakingNodeRef.current.gain.value = eq.mid;
+        if(highShelfNodeRef.current) highShelfNodeRef.current.gain.value = eq.high;
       },
       setGain: (gain: number) => {
         if (eqGainNodeRef.current) {
@@ -533,13 +533,12 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
                         </Button>
                     </div>
 
-                    <div className="relative w-full h-20 bg-muted/50 rounded-md cursor-pointer" ref={waveformContainerRef} onClick={handleWaveformClick}>
-                        <div className="absolute inset-0 bg-gradient-to-r from-primary/20 to-accent/20 rounded-md overflow-hidden flex items-center">
-                            <div className="h-full w-full opacity-70" style={{ backgroundImage: "url(\"data:image/svg+xml,%3csvg width='100%25' height='100%25' xmlns='http://www.w3.org/2000/svg'%3e%3crect width='100%25' height='100%25' fill='none'/%3e%3cpath d='M0 40 C10 10, 20 70, 30 40 C40 10, 50 70, 60 40 C70 10, 80 70, 90 40 C100 10, 110 70, 120 40 C130 10, 140 70, 150 40 C160 10, 170 70, 180 40 C190 10, 200 70, 210 40 C220 10, 230 70, 240 40 C250 10, 260 70, 270 40 C280 10, 290 70, 300 40 L300 40' stroke='hsl(var(--primary))' stroke-width='2' stroke-linejoin='round' stroke-linecap='round' fill='hsla(var(--primary), 0.2)'/%3e%3cpath d='M0 40 C10 70, 20 10, 30 40 C40 70, 50 10, 60 40 C70 70, 80 10, 90 40 C100 70, 110 10, 120 40 C130 70, 140 10, 150 40 C160 70, 170 10, 180 40 C190 70, 200 10, 210 40 C220 70, 230 10, 240 40 C250 70, 260 10, 270 40 C280 70, 290 10, 300 40 L300 40' stroke='hsl(var(--accent))' stroke-width='2' stroke-linejoin='round' stroke-linecap='round' fill='hsla(var(--accent), 0.2)'/%3e%3c/svg%3e\")", backgroundSize: '300px 100%', backgroundRepeat: 'repeat-x' }}></div>
-                        </div>
-                        <div className="absolute top-0 left-0 h-full bg-primary/40" style={{ width: `${(currentTime / duration) * 100}%` }}></div>
-                        <div className="absolute top-0 left-0 h-full w-0.5 bg-red-500" style={{ left: `${(currentTime / duration) * 100}%` }}></div>
-                        
+                    <div 
+                        className="relative w-full h-2 bg-muted/50 rounded-full cursor-pointer overflow-hidden" 
+                        ref={waveformContainerRef} 
+                        onClick={handleWaveformClick}
+                    >
+                        <div className="absolute top-0 left-0 h-full bg-primary" style={{ width: `${(currentTime / duration) * 100}%` }}></div>
                         {Object.values(cuePoints).map((cue, index) => 
                             cue !== null && (
                                 <div key={index} className="absolute top-0 h-full w-0.5 bg-blue-400" style={{ left: `${(cue / duration) * 100}%` }}></div>
