@@ -1,7 +1,7 @@
 'use client';
 
 import type { FC } from 'react';
-import { useState, useEffect, useRef, forwardRef, useImperativeHandle } from 'react';
+import { useState, useEffect, useRef, forwardRef, useImperativeHandle, RefObject } from 'react';
 import { cn } from "@/lib/utils";
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -27,6 +27,7 @@ type CuePoints = {
 type EqState = { high: number; mid: number; low: number; };
 
 export interface VideoChannelHandle {
+  videoRef: RefObject<HTMLVideoElement>;
   setVolume: (volume: number) => void;
   setCrossfaderVolume: (volume: number) => void;
   setEq: (eq: EqState) => void;
@@ -134,6 +135,7 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
     };
 
     useImperativeHandle(ref, () => ({
+      videoRef,
       setVolume: (volume: number) => {
           if (mainGainNodeRef.current) {
             mainGainNodeRef.current.gain.value = volume / 100;
@@ -256,8 +258,8 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
             console.error('BPM detection failed:', error);
             toast({
                 variant: 'destructive',
-                title: 'Falha na Detecção de BPM',
-                description: 'Não foi possível analisar o BPM do vídeo.',
+                title: 'BPM Detection Failed',
+                description: 'Could not analyze video BPM.',
             });
         } finally {
             setIsDetectingBpm(false);
@@ -308,14 +310,14 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
         } else {
             const newTime = video.currentTime;
             setCuePoints(prev => ({ ...prev, [cue]: newTime }));
-            toast({ title: `Ponto de CUE salvo em ${newTime.toFixed(2)}s.` });
+            toast({ title: `Cue point set at ${newTime.toFixed(2)}s.` });
         }
     };
 
     const handleCuePointRightClick = (cue: keyof CuePoints, e: React.MouseEvent<HTMLButtonElement>) => {
         e.preventDefault();
         setCuePoints(prev => ({ ...prev, [cue]: null }));
-        toast({ title: `Ponto de CUE apagado.` });
+        toast({ title: `Cue point cleared.` });
     };
 
     const handleWaveformClick = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -367,7 +369,7 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
     return (
         <Card className={cn("flex flex-col shadow-lg", className)}>
             <CardHeader className="flex-row items-center justify-between">
-                <CardTitle>Canal {id}</CardTitle>
+                <CardTitle>Channel {id}</CardTitle>
                 <div className="text-xs font-mono bg-muted px-2 py-1 rounded-md">{formatTime(currentTime)} / {formatTime(duration)}</div>
             </CardHeader>
             <CardContent className="flex-1 flex flex-col gap-4">
@@ -386,6 +388,7 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
                             }}
                             onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
                             className="w-full h-full object-contain rounded-md"
+                            muted // Mute the channel video to avoid double audio with MixOutput
                         />
                     ) : (
                         <Video className="w-12 h-12 text-muted-foreground" />
@@ -396,7 +399,7 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
                         <Label htmlFor={`video-upload-${id}`} className="sr-only">Video Track</Label>
                         <Button variant="outline" size="sm" asChild>
                            <label htmlFor={`video-upload-${id}`} className="cursor-pointer">
-                            <Video className="mr-2 h-4 w-4" /> Carregar Vídeo
+                            <Video className="mr-2 h-4 w-4" /> Load Video
                            </label>
                         </Button>
                         <Input id={`video-upload-${id}`} type="file" accept="video/*" className="hidden" onChange={handleVideoFileChange} />
@@ -404,7 +407,7 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
                         <Label htmlFor={`audio-upload-${id}`} className="sr-only">Audio Track</Label>
                         <Button variant="outline" size="sm" asChild>
                             <label htmlFor={`audio-upload-${id}`} className="cursor-pointer">
-                              <Music className="mr-2 h-4 w-4" /> Carregar Áudio
+                              <Music className="mr-2 h-4 w-4" /> Load Audio
                             </label>
                         </Button>
                         <Input id={`audio-upload-${id}`} type="file" accept="audio/*" className="hidden" onChange={handleAudioFileChange}/>
@@ -412,7 +415,7 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
                      {audioFile && (
                         <div className="text-xs text-muted-foreground flex items-center gap-2">
                             <Music className="h-3 w-3 flex-shrink-0" />
-                            <span className="truncate">Carregado: {audioFile.name}</span>
+                            <span className="truncate">Loaded: {audioFile.name}</span>
                         </div>
                     )}
                     <div className="grid grid-cols-4 gap-2">
@@ -464,7 +467,7 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
                             <Square className="mr-2" /> Stop
                         </Button>
                         <Button variant="outline" onClick={handleRewind}>
-                            <Rewind className="mr-2" /> Início
+                            <Rewind className="mr-2" /> Start
                         </Button>
                     </div>
 
@@ -485,7 +488,7 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
                         {isDetectingBpm ? (
                             <div className="flex items-center gap-2 text-muted-foreground">
                                 <Loader2 className="h-4 w-4 animate-spin" />
-                                <span>Analisando BPM...</span>
+                                <span>Analyzing BPM...</span>
                             </div>
                         ) : displayedBpm !== null && (
                             <div className="text-center">

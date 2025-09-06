@@ -5,8 +5,8 @@ import { Header } from '@/components/layout/header';
 import { VideoChannel, type VideoChannelHandle } from '@/components/video-channel';
 import { MainControls } from '@/components/main-controls';
 import { MixerControls } from '@/components/mixer-controls';
-import { Monitor } from 'lucide-react';
 import { ChannelMixer } from '@/components/channel-mixer';
+import { MixOutput } from '@/components/mix-output';
 
 export default function VideoMixProPage() {
   const [isPlaying, setIsPlaying] = useState(false);
@@ -73,12 +73,11 @@ export default function VideoMixProPage() {
       <main className="flex-1 grid grid-cols-1 md:grid-cols-3 gap-6 p-6 items-start overflow-y-auto">
         <VideoChannel ref={channel1Ref} id="1" />
         <div className="flex flex-col gap-4 items-center h-full">
-            <div className="w-full aspect-video bg-card rounded-xl shadow-lg flex items-center justify-center text-muted-foreground border-2 border-primary/50 ring-4 ring-primary/20">
-                <div className="text-center">
-                    <Monitor size={48} className="mx-auto text-primary" />
-                    <p className="mt-4 font-semibold text-lg text-foreground">Mix Output</p>
-                </div>
-            </div>
+            <MixOutput
+              video1Ref={channel1Ref.current?.videoRef}
+              video2Ref={channel2Ref.current?.videoRef}
+              crossfader={crossfader}
+            />
             <ChannelMixer
                 volume1={volume1}
                 setVolume1={setVolume1}
