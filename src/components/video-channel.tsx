@@ -124,14 +124,14 @@ export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
         } else {
             const newTime = video.currentTime;
             setCuePoints(prev => ({ ...prev, [cue]: newTime }));
-            toast({ title: `Ponto "${cue}" salvo em ${newTime.toFixed(2)}s.` });
+            toast({ title: `Ponto de CUE salvo em ${newTime.toFixed(2)}s.` });
         }
     };
 
     const handleCuePointRightClick = (cue: keyof CuePoints, e: React.MouseEvent<HTMLButtonElement>) => {
         e.preventDefault();
         setCuePoints(prev => ({ ...prev, [cue]: null }));
-        toast({ title: `Ponto "${cue}" apagado.` });
+        toast({ title: `Ponto de CUE apagado.` });
     };
 
     const handleWaveformClick = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -170,7 +170,7 @@ export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
     return (
         <Card className={cn("flex flex-col shadow-lg", className)}>
             <CardHeader className="flex-row items-center justify-between">
-                <CardTitle>Clip {id}</CardTitle>
+                <CardTitle>Canal {id}</CardTitle>
                 <div className="text-xs font-mono bg-muted px-2 py-1 rounded-md">{formatTime(currentTime)} / {formatTime(duration)}</div>
             </CardHeader>
             <CardContent className="flex-1 flex flex-col gap-4">

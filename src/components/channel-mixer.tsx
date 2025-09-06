@@ -4,7 +4,7 @@ import { Slider } from "@/components/ui/slider";
 import { Label } from "@/components/ui/label";
 import { Card } from "./ui/card";
 import { Button } from "./ui/button";
-import { Headphones, Volume2 } from "lucide-react";
+import { Headphones } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type EqState = { high: number; mid: number; low: number };
@@ -36,7 +36,7 @@ interface ChannelMixerProps {
 
 const Knob = ({ label, value, onChange }: { label: string; value: number; onChange: (v: number) => void }) => {
     return (
-        <div className="flex flex-col items-center gap-1.5">
+        <div className="flex flex-col items-center gap-2">
             <div className="relative w-12 h-12">
                  <Slider
                     value={[value]}
@@ -46,11 +46,11 @@ const Knob = ({ label, value, onChange }: { label: string; value: number; onChan
                     step={1}
                     className="w-12 h-12 opacity-0 cursor-pointer absolute inset-0 z-10"
                 />
-                <div className="w-12 h-12 rounded-full bg-secondary border-2 border-border flex items-center justify-center">
-                    <div className="w-10 h-10 rounded-full bg-background border-2 border-border flex items-center justify-center shadow-inner">
+                <div className="w-12 h-12 rounded-full bg-gradient-to-b from-neutral-800 to-neutral-900 shadow-inner shadow-black/50 border border-neutral-700/50 flex items-center justify-center">
+                    <div className="w-10 h-10 rounded-full bg-gradient-to-b from-neutral-700 to-neutral-800 border-t border-neutral-600 shadow-md shadow-black/60 flex items-center justify-center">
                          <div 
-                            className="w-1 h-3 bg-primary rounded-full origin-center"
-                            style={{ transform: `rotate(${value * 1.35}deg) translateY(-5px)`}}
+                            className="w-1 h-3 bg-primary rounded-full origin-center shadow-[0_0_2px_hsl(var(--primary))]"
+                            style={{ transform: `rotate(${value * 1.35}deg) translateY(-6px)`}}
                         ></div>
                     </div>
                 </div>
@@ -92,7 +92,7 @@ export function ChannelMixer({
     crossfader, setCrossfader
 }: ChannelMixerProps) {
     return (
-        <Card className="w-full max-w-sm p-4 bg-card/80 backdrop-blur-sm shadow-xl">
+        <Card className="w-full max-w-sm p-4 bg-card/80 backdrop-blur-sm shadow-xl border-border/20">
             <div className="grid grid-cols-[1fr_auto_1fr] items-start gap-4">
                 {/* Channel 1 */}
                 <div className="flex flex-col items-center gap-4">
@@ -107,7 +107,7 @@ export function ChannelMixer({
                     <div className="grid grid-cols-2 gap-4">
                         <div className="flex flex-col items-center gap-2">
                              <Knob label="Ganho" value={gain1} onChange={setGain1} />
-                             <div className="h-48 w-8 flex flex-col items-center pt-2">
+                             <div className="h-48 w-4 flex flex-col items-center pt-2">
                                 <Slider value={[volume1]} onValueChange={(v) => setVolume1(v[0])} orientation="vertical" className="h-full" />
                             </div>
                             <Button variant={cue1 ? "default" : "outline"} size="icon" onClick={() => setCue1(!cue1)}>
@@ -116,7 +116,7 @@ export function ChannelMixer({
                         </div>
                          <div className="flex flex-col items-center gap-2">
                              <Knob label="Ganho" value={gain2} onChange={setGain2} />
-                             <div className="h-48 w-8 flex flex-col items-center pt-2">
+                             <div className="h-48 w-4 flex flex-col items-center pt-2">
                                 <Slider value={[volume2]} onValueChange={(v) => setVolume2(v[0])} orientation="vertical" className="h-full" />
                             </div>
                             <Button variant={cue2 ? "default" : "outline"} size="icon" onClick={() => setCue2(!cue2)}>
