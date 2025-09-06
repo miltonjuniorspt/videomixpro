@@ -7,6 +7,7 @@ import { MainControls } from '@/components/main-controls';
 import { MixerControls, type VideoTransitionType } from '@/components/mixer-controls';
 import { ChannelMixer } from '@/components/channel-mixer';
 import { MixOutput } from '@/components/mix-output';
+import { TextOverlay, type TextFxState } from '@/components/text-overlay';
 
 export default function VideoMixProPage() {
   const [isPlaying, setIsPlaying] = useState(false);
@@ -26,6 +27,15 @@ export default function VideoMixProPage() {
   
   const [stream1, setStream1] = useState<MediaStream | null>(null);
   const [stream2, setStream2] = useState<MediaStream | null>(null);
+  
+  const [textFxState, setTextFxState] = useState<TextFxState>({
+    text: "VideoMix Pro",
+    font: 'Anton',
+    fontSize: 72,
+    isKnockout: true,
+    visible: true,
+    position: { x: 50, y: 50 }
+  });
 
   const channel1Ref = useRef<VideoChannelHandle>(null);
   const channel2Ref = useRef<VideoChannelHandle>(null);
@@ -107,13 +117,16 @@ export default function VideoMixProPage() {
       <main className="flex-1 grid grid-cols-1 md:grid-cols-3 gap-6 p-6 items-start overflow-y-auto">
         <VideoChannel ref={channel1Ref} id="1" onStreamReady={setStream1} onBpmDetected={setOriginalBpm1} />
         <div className="flex flex-col gap-4 items-center h-full">
-            <MixOutput
-              stream1={stream1}
-              stream2={stream2}
-              crossfader={crossfader}
-              transitionType={videoTransition}
-              cinemaMode={cinemaMode}
-            />
+            <div className="relative w-full">
+              <MixOutput
+                stream1={stream1}
+                stream2={stream2}
+                crossfader={crossfader}
+                transitionType={videoTransition}
+                cinemaMode={cinemaMode}
+              />
+               <TextOverlay state={textFxState} />
+            </div>
             <ChannelMixer
                 volume1={volume1}
                 setVolume1={setVolume1}
@@ -153,6 +166,8 @@ export default function VideoMixProPage() {
                     onVideoTransitionChange={setVideoTransition}
                     cinemaMode={cinemaMode}
                     onCinemaModeChange={setCinemaMode}
+                    textFxState={textFxState}
+                    onTextFxChange={setTextFxState}
                 />
             </div>
             <div className="flex justify-end">

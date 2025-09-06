@@ -4,11 +4,13 @@ import type { FC } from 'react';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
-import { GitMerge, Blend, RectangleHorizontal, Sparkles, ArrowRightLeft, ZoomIn, Focus, AppWindow, ChevronsRightLeft, FlipVertical, Moon, Signal, Star, Diamond, CircleDot, Clock, AppWindowMac, Rows, Move3d, Box, Pilcrow, RefreshCw, StickyNote } from 'lucide-react';
+import { GitMerge, Blend, RectangleHorizontal, Sparkles, ArrowRightLeft, ZoomIn, Focus, AppWindow, ChevronsRightLeft, FlipVertical, Moon, Signal, Star, Diamond, CircleDot, Clock, AppWindowMac, Rows, Move3d, Box, Pilcrow, RefreshCw, StickyNote, Type } from 'lucide-react';
 import { AutomatedMixingDialog } from './automated-mixing-dialog';
 import { AutomatedBpmDialog } from './automated-bpm-dialog';
 import { Slider } from './ui/slider';
 import { Input } from './ui/input';
+import type { TextFxState } from './text-overlay';
+import { TextFxDialog } from './text-fx-dialog';
 
 export type VideoTransitionType = 
     'blend' | 'wipe' | 'dissolve' | 'slide' | 'zoom' | 'tiktok' | 
@@ -38,6 +40,8 @@ interface MixerControlsProps {
   onVideoTransitionChange: (type: VideoTransitionType) => void;
   cinemaMode: boolean;
   onCinemaModeChange: (value: boolean) => void;
+  textFxState: TextFxState;
+  onTextFxChange: (state: TextFxState) => void;
 }
 
 export const MixerControls: FC<MixerControlsProps> = ({ 
@@ -51,7 +55,9 @@ export const MixerControls: FC<MixerControlsProps> = ({
     videoTransition,
     onVideoTransitionChange,
     cinemaMode,
-    onCinemaModeChange
+    onCinemaModeChange,
+    textFxState,
+    onTextFxChange
 }) => {
     const videoFxButtons: { type: VideoTransitionType; icon: React.ReactNode; label: string }[] = [
         { type: 'blend', icon: <Blend />, label: 'Blend' },
@@ -106,6 +112,11 @@ export const MixerControls: FC<MixerControlsProps> = ({
                 <div className="flex items-center gap-2 border-l border-border pl-4">
                     <AutomatedMixingDialog />
                     <AutomatedBpmDialog />
+                    <TextFxDialog state={textFxState} onStateChange={onTextFxChange}>
+                       <Button variant="secondary" className="bg-purple-600 hover:bg-purple-600/90 text-white">
+                         <Type className="mr-2 h-4 w-4" /> TEXT FX
+                       </Button>
+                    </TextFxDialog>
                 </div>
             </div>
             <div className="w-full flex items-center justify-center gap-8 pt-2">
