@@ -1,14 +1,14 @@
 'use client';
 
 import type { FC } from 'react';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { cn } from "@/lib/utils";
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
-import { Music, Video } from 'lucide-react';
+import { Music, Video, Bookmark, Play, Pause, Square } from 'lucide-react';
 
 interface VideoChannelProps {
   id: string;
@@ -20,6 +20,9 @@ export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
     const [videoUrl, setVideoUrl] = useState<string | null>(null);
     const [audioFile, setAudioFile] = useState<File | null>(null);
     const [pitch, setPitch] = useState(0);
+    const [isChannelPlaying, setIsChannelPlaying] = useState(false);
+    const videoRef = useRef<HTMLVideoElement>(null);
+    const canvasRef = useRef<HTMLCanvasElement>(null);
 
     const handleVideoFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files ? e.target.files[0] : null;
@@ -29,6 +32,35 @@ export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
     const handleAudioFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         setAudioFile(e.target.files ? e.target.files[0] : null);
     };
+
+    const generateThumbnail = (videoEl: HTMLVideoElement) => {
+        const canvas = canvasRef.current;
+        if (canvas) {
+            const ctx = canvas.getContext('2d');
+            if (ctx) {
+                ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
+            }
+        }
+    }
+
+    const handlePlayPause = () => {
+        if (videoRef.current) {
+            if (isChannelPlaying) {
+                videoRef.current.pause();
+            } else {
+                videoRef.current.play();
+            }
+            setIsChannelPlaying(!isChannelPlaying);
+        }
+    }
+    
+    const handleStop = () => {
+        if (videoRef.current) {
+            videoRef.current.pause();
+            videoRef.current.currentTime = 0;
+            setIsChannelPlaying(false);
+        }
+    }
 
     useEffect(() => {
         if (videoFile) {
@@ -51,7 +83,18 @@ export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
             <CardContent className="flex-1 flex flex-col gap-4">
                 <div className="aspect-video bg-muted rounded-md flex items-center justify-center p-2 text-center overflow-hidden">
                     {videoUrl ? (
-                        <video src={videoUrl} muted className="w-full h-full object-cover" />
+                        <>
+                            <video 
+                                ref={videoRef}
+                                src={videoUrl} 
+                                muted 
+                                className="w-full h-full object-cover hidden"
+                                onLoadedData={(e) => generateThumbnail(e.currentTarget)}
+                                onEnded={() => setIsChannelPlaying(false)}
+                            />
+                            <canvas ref={canvasRef} className="w-full h-full object-cover rounded-md" width="640" height="360"></canvas>
+                        </>
+
                     ) : (
                         <Video className="w-12 h-12 text-muted-foreground" />
                     )}
@@ -86,6 +129,18 @@ export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
                             <span className="text-xs font-mono text-muted-foreground">{pitch > 0 ? '+' : ''}{pitch.toFixed(2)}%</span>
                         </div>
                         <Slider value={[pitch]} onValueChange={v => setPitch(v[0])} max={16} min={-16} step={0.01} />
+                    </div>
+                     <div className="grid grid-cols-3 gap-2">
+                        <Button variant="outline">
+                            <Bookmark className="mr-2" /> Cue
+                        </Button>
+                        <Button variant="outline" onClick={handlePlayPause}>
+                            {isChannelPlaying ? <Pause className="mr-2" /> : <Play className="mr-2" />}
+                            {isChannelPlaying ? 'Pause' : 'Play'}
+                        </Button>
+                        <Button variant="outline" onClick={handleStop}>
+                            <Square className="mr-2" /> Stop
+                        </Button>
                     </div>
                 </div>
             </CardContent>
