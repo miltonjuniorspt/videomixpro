@@ -117,11 +117,6 @@ export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
                                 onLoadedData={(e) => generateThumbnail(e.currentTarget)}
                                 onPause={(e) => generateThumbnail(e.currentTarget)}
                                 onEnded={() => setIsChannelPlaying(false)}
-                                onTimeUpdate={() => {
-                                    if(videoRef.current && !isChannelPlaying) {
-                                        generateThumbnail(videoRef.current);
-                                    }
-                                }}
                             />
                              <canvas ref={canvasRef} className={cn("w-full h-full object-cover rounded-md", isChannelPlaying && "hidden")} width="640" height="360"></canvas>
                         </>
@@ -154,6 +149,12 @@ export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
                             <span className="truncate">Loaded: {audioFile.name}</span>
                         </div>
                     )}
+                    <div className="grid grid-cols-4 gap-2">
+                        <Button variant="outline" size="sm">Intro</Button>
+                        <Button variant="outline" size="sm">Beat</Button>
+                        <Button variant="outline" size="sm">Voice</Button>
+                        <Button variant="outline" size="sm">Break</Button>
+                    </div>
                     <div className="grid gap-2">
                         <div className="flex justify-between items-center">
                             <Label>Pitch</Label>
