@@ -128,7 +128,7 @@ export const MixerControls: FC<MixerControlsProps> = ({
             <div className="w-full grid grid-cols-2 items-start justify-center gap-4 pt-2">
                 <Card className="w-full p-2 bg-card/50">
                     <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground px-1">VIDEO FX</Label>
-                    <ScrollArea className="h-28 mt-2">
+                    <ScrollArea className="h-40 mt-2">
                         <div className="grid grid-cols-6 gap-1 pr-4">
                             {videoFxButtons.map((fx) => (
                                 <Button
