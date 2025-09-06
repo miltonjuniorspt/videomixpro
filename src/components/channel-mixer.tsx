@@ -95,7 +95,7 @@ export function ChannelMixer({
     cue1, setCue1, cue2, setCue2
 }: ChannelMixerProps) {
     return (
-        <Card className="w-full max-w-md p-4 bg-gradient-to-b from-neutral-800 to-neutral-900 backdrop-blur-sm shadow-2xl border border-black/50 rounded-xl">
+        <Card className="w-full max-w-lg p-4 bg-gradient-to-b from-neutral-800 to-neutral-900 backdrop-blur-sm shadow-2xl border border-black/50 rounded-xl">
             <div className="grid grid-cols-[1fr_auto_1fr] items-start justify-center gap-4">
                 {/* Channel 1 Controls */}
                 <div className="flex flex-col items-center gap-4">
