@@ -46,6 +46,7 @@ export default function VideoMixProPage() {
   const channel1Ref = useRef<VideoChannelHandle>(null);
   const channel2Ref = useRef<VideoChannelHandle>(null);
   const outputCanvasRef = useRef<HTMLCanvasElement>(null);
+  const samplePlayerRef = useRef<HTMLVideoElement>(null);
   
   const [originalBpm1, setOriginalBpm1] = useState<number | null>(null);
   const [originalBpm2, setOriginalBpm2] = useState<number | null>(null);
@@ -63,6 +64,7 @@ export default function VideoMixProPage() {
   
   // MPC Sampler State
   const [samples, setSamples] = useState<Record<string, Sample>>({});
+  const [sampleVideoPool, setSampleVideoPool] = useState<Record<string, File>>({});
   const [activeSampleOutput, setActiveSampleOutput] = useState<Sample | null>(null);
 
 
@@ -70,6 +72,13 @@ export default function VideoMixProPage() {
     // Initialize the master AudioContext
     audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
     mediaStreamDestinationRef.current = audioContextRef.current.createMediaStreamDestination();
+    
+    // Connect sample player to audio context
+    if (samplePlayerRef.current && audioContextRef.current) {
+        const sampleSource = audioContextRef.current.createMediaElementSource(samplePlayerRef.current);
+        sampleSource.connect(audioContextRef.current.destination);
+        sampleSource.connect(mediaStreamDestinationRef.current);
+    }
   }, []);
 
   // Connect channel outputs to the master destination
@@ -92,7 +101,6 @@ export default function VideoMixProPage() {
       ch2Output.connect(mediaStreamDestinationRef.current); // Connect to recording destination
     }
 
-    // No need for a cleanup function that disconnects, as we do it at the start of the effect.
   }, [stream1, stream2, isPlaying]);
 
 
@@ -167,13 +175,9 @@ export default function VideoMixProPage() {
   const startRecording = useCallback(() => {
     if (!outputCanvasRef.current || !mediaStreamDestinationRef.current) return;
 
-    // Get video stream from canvas
-    const videoStream = outputCanvasRef.current.captureStream(30); // 30 FPS
-    
-    // Get audio stream from the destination node
+    const videoStream = outputCanvasRef.current.captureStream(30);
     const audioStream = mediaStreamDestinationRef.current.stream;
 
-    // Combine video and audio tracks
     const combinedStream = new MediaStream([
       ...videoStream.getVideoTracks(),
       ...audioStream.getAudioTracks()
@@ -247,28 +251,31 @@ export default function VideoMixProPage() {
 
 
   const handleSetSample = (padId: string) => {
-    const video1Loaded = !!channel1Ref.current?.getVideoFileName();
-    const video2Loaded = !!channel2Ref.current?.getVideoFileName();
+    const video1File = channel1Ref.current?.getVideoFile();
+    const video2File = channel2Ref.current?.getVideoFile();
 
     let activeChannelId: '1' | '2' | null = null;
     let channelRef: React.RefObject<VideoChannelHandle> | null = null;
+    let videoFile: File | null = null;
 
-    if (video1Loaded && !video2Loaded) {
+    if (video1File && !video2File) {
       activeChannelId = '1';
       channelRef = channel1Ref;
-    } else if (!video1Loaded && video2Loaded) {
+      videoFile = video1File;
+    } else if (!video1File && video2File) {
       activeChannelId = '2';
       channelRef = channel2Ref;
-    } else if (video1Loaded && video2Loaded) {
+      videoFile = video2File;
+    } else if (video1File && video2File) {
       activeChannelId = crossfader < 50 ? '1' : '2';
       channelRef = activeChannelId === '1' ? channel1Ref : channel2Ref;
+      videoFile = activeChannelId === '1' ? video1File : video2File;
     } else {
       toast({ variant: 'destructive', title: 'Nenhum vídeo carregado', description: 'Carregue um vídeo em um dos canais para criar um sample.' });
       return;
     }
     
-    const existingSample = samples[padId];
-    if (existingSample) {
+    if (samples[padId]) {
         handleClearSample(padId);
         return;
     }
@@ -276,51 +283,72 @@ export default function VideoMixProPage() {
     const currentTime = channelRef.current?.getCurrentTime();
     const videoName = channelRef.current?.getVideoFileName();
 
-    if (typeof currentTime !== 'number' || !videoName) {
+    if (typeof currentTime !== 'number' || !videoName || !videoFile) {
         toast({ variant: 'destructive', title: 'Vídeo não carregado', description: `Carregue um vídeo no canal ${activeChannelId} primeiro.` });
         return;
     }
+    
+    setSampleVideoPool(prev => ({
+        ...prev,
+        [videoName]: videoFile,
+    }));
 
     setSamples(prev => ({
         ...prev,
         [padId]: { channelId: activeChannelId as '1' | '2', cueTime: currentTime, videoName: videoName }
     }));
 
-    toast({ title: 'Sample Definido!', description: `${padId} atribuído ao canal ${activeChannelId} em ${currentTime.toFixed(2)}s.`});
+    toast({ title: 'Sample Definido!', description: `${padId} atribuído ao vídeo "${videoName}" em ${currentTime.toFixed(2)}s.`});
   };
 
   const handleTriggerSample = (padId: string) => {
-      const sample = samples[padId];
-      if (!sample) return;
+    const sample = samples[padId];
+    if (!sample) return;
 
-      const channelRef = sample.channelId === '1' ? channel1Ref : channel2Ref;
-      const currentVideoName = channelRef.current?.getVideoFileName();
+    const videoFile = sampleVideoPool[sample.videoName];
+    if (!videoFile || !samplePlayerRef.current) {
+        toast({
+            variant: 'destructive',
+            title: 'Vídeo do Sample não encontrado',
+            description: `O vídeo original "${sample.videoName}" não está mais disponível.`
+        });
+        return;
+    }
 
-      if (currentVideoName !== sample.videoName) {
-          toast({ 
-              variant: 'destructive', 
-              title: 'Vídeo Incorreto', 
-              description: `O vídeo "${sample.videoName}" não está carregado no Canal ${sample.channelId}. Carregue o vídeo correto para tocar este sample.` 
-          });
-          return;
-      }
+    const player = samplePlayerRef.current;
+    
+    const objectUrl = URL.createObjectURL(videoFile);
+    player.src = objectUrl;
+    
+    player.onloadedmetadata = () => {
+        player.currentTime = sample.cueTime;
+        player.play();
+        setActiveSampleOutput(sample);
+    };
 
-      channelRef.current?.seekTo(sample.cueTime);
-      channelRef.current?.play();
-      setActiveSampleOutput(sample);
-
-      setTimeout(() => {
-        channelRef.current?.pause();
+    setTimeout(() => {
+        player.pause();
         setActiveSampleOutput(null);
-      }, 8000);
+        URL.revokeObjectURL(objectUrl);
+    }, 8000);
   };
 
   const handleClearSample = (padId: string) => {
-      setSamples(prev => {
-          const newSamples = {...prev};
-          delete newSamples[padId];
-          return newSamples;
-      });
+      const sample = samples[padId];
+      if (!sample) return;
+      
+      const newSamples = {...samples};
+      delete newSamples[padId];
+      setSamples(newSamples);
+
+      // Check if other samples use the same video before removing from pool
+      const isVideoInUse = Object.values(newSamples).some(s => s.videoName === sample.videoName);
+      if (!isVideoInUse) {
+          const newPool = {...sampleVideoPool};
+          delete newPool[sample.videoName];
+          setSampleVideoPool(newPool);
+      }
+      
       toast({ title: 'Sample Limpo', description: `${padId} está agora vazio.`});
   }
 
@@ -328,6 +356,7 @@ export default function VideoMixProPage() {
   return (
     <div className="flex flex-col h-screen bg-background text-foreground font-body antialiased">
       <Header />
+      <video ref={samplePlayerRef} className="hidden" />
       <main className="flex-1 grid grid-cols-1 md:grid-cols-3 gap-6 p-6 items-start overflow-y-auto">
         <VideoChannel
           ref={channel1Ref}
@@ -344,6 +373,7 @@ export default function VideoMixProPage() {
                 stream2={stream2}
                 videoEl1={channel1Ref.current?.getVideoElement()}
                 videoEl2={channel2Ref.current?.getVideoElement()}
+                sampleVideoEl={samplePlayerRef.current}
                 crossfader={crossfader}
                 transitionType={videoTransition}
                 cinemaMode={cinemaMode}

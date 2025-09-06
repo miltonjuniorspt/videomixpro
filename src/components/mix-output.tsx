@@ -12,6 +12,7 @@ interface MixOutputProps {
     stream2: MediaStream | null;
     videoEl1?: HTMLVideoElement | null;
     videoEl2?: HTMLVideoElement | null;
+    sampleVideoEl?: HTMLVideoElement | null;
     crossfader: number; // 0 (left) to 100 (right)
     transitionType: VideoTransitionType;
     cinemaMode: boolean;
@@ -33,6 +34,7 @@ export const MixOutput = forwardRef<HTMLCanvasElement, MixOutputProps>(({
     stream2, 
     videoEl1,
     videoEl2,
+    sampleVideoEl,
     crossfader, 
     transitionType, 
     cinemaMode, 
@@ -44,7 +46,6 @@ export const MixOutput = forwardRef<HTMLCanvasElement, MixOutputProps>(({
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
     const animationFrameIdRef = useRef<number>();
 
-    // Expose the canvas element via the forwarded ref
     useImperativeHandle(ref, () => canvasRef.current!);
 
 
@@ -127,8 +128,8 @@ export const MixOutput = forwardRef<HTMLCanvasElement, MixOutputProps>(({
 
     useEffect(() => {
         const canvas = canvasRef.current;
-        const video1 = video1Ref.current; // Hidden video element for mix bus
-        const video2 = video2Ref.current; // Hidden video element for mix bus
+        const video1 = video1Ref.current;
+        const video2 = video2Ref.current;
         const ctx = canvas?.getContext('2d');
 
         const renderFrame = () => {
@@ -142,28 +143,25 @@ export const MixOutput = forwardRef<HTMLCanvasElement, MixOutputProps>(({
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
             // If a sample is active, render it directly
-            if (activeSample) {
-                const sampleVideoEl = activeSample.channelId === '1' ? videoEl1 : videoEl2;
-                if (sampleVideoEl && sampleVideoEl.readyState >= sampleVideoEl.HAVE_CURRENT_DATA && !sampleVideoEl.paused) {
-                    ctx.drawImage(sampleVideoEl, 0, 0, canvas.width, canvas.height);
-                }
+            if (activeSample && sampleVideoEl && sampleVideoEl.readyState >= sampleVideoEl.HAVE_CURRENT_DATA && !sampleVideoEl.paused) {
+                ctx.drawImage(sampleVideoEl, 0, 0, canvas.width, canvas.height);
             } else {
                  // Regular mix logic
                 const { style1, style2 } = getTransitionStyles();
 
                 // Draw video 1
-                if (video1 && video1.readyState >= video1.HAVE_CURRENT_DATA && !video1.paused) {
+                if (videoEl1 && videoEl1.readyState >= videoEl1.HAVE_CURRENT_DATA && !videoEl1.paused) {
                     ctx.save();
                     ctx.globalAlpha = style1?.opacity ?? 1;
-                    ctx.drawImage(video1, 0, 0, canvas.width, canvas.height);
+                    ctx.drawImage(videoEl1, 0, 0, canvas.width, canvas.height);
                     ctx.restore();
                 }
                 
                 // Draw video 2
-                if (video2 && video2.readyState >= video2.HAVE_CURRENT_DATA && !video2.paused) {
+                if (videoEl2 && videoEl2.readyState >= videoEl2.HAVE_CURRENT_DATA && !videoEl2.paused) {
                     ctx.save();
                     ctx.globalAlpha = style2?.opacity ?? 1;
-                    ctx.drawImage(video2, 0, 0, canvas.width, canvas.height);
+                    ctx.drawImage(videoEl2, 0, 0, canvas.width, canvas.height);
                     ctx.restore();
                 }
             }
@@ -212,11 +210,10 @@ export const MixOutput = forwardRef<HTMLCanvasElement, MixOutputProps>(({
             }
         };
 
-    }, [crossfader, transitionType, cinemaMode, textFxState, activeSample, videoEl1, videoEl2, stream1, stream2]);
+    }, [crossfader, transitionType, cinemaMode, textFxState, activeSample, videoEl1, videoEl2, sampleVideoEl]);
 
 
-    const hasVideo1 = !!stream1;
-    const hasVideo2 = !!stream2;
+    const hasVideo = !!stream1 || !!stream2;
 
     return (
         <div className="relative w-full aspect-video bg-card rounded-xl shadow-lg flex items-center justify-center text-muted-foreground border-2 border-primary/50 ring-4 ring-primary/20 overflow-hidden">
@@ -230,7 +227,7 @@ export const MixOutput = forwardRef<HTMLCanvasElement, MixOutputProps>(({
                 className="w-full h-full object-contain"
             />
 
-            {!hasVideo1 && !hasVideo2 && !activeSample &&(
+            {!hasVideo && !activeSample &&(
                  <div className="absolute inset-0 flex items-center justify-center text-center pointer-events-none">
                     <div>
                         <Monitor size={48} className="mx-auto text-primary" />
