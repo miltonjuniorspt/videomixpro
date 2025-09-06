@@ -152,7 +152,8 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
       },
       setGain: (gain: number) => {
         if (eqGainNodeRef.current) {
-            // Map 0-100 to a more sensible gain range, e.g., 0 to 2 (0dB to +6dB)
+            // Map 0-100 (from UI) to a 0-2 gain range (Web Audio).
+            // 50 in UI = 1x gain (no change).
             eqGainNodeRef.current.gain.value = gain / 50; 
         }
       },
