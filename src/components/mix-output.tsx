@@ -5,14 +5,18 @@ import { Monitor } from 'lucide-react';
 import type { VideoTransitionType } from './mixer-controls';
 import { cn } from '@/lib/utils';
 import { TextOverlay, type TextFxState } from './text-overlay';
+import type { Sample } from './mpc-sampler';
 
 interface MixOutputProps {
     stream1: MediaStream | null;
     stream2: MediaStream | null;
+    videoEl1?: HTMLVideoElement | null;
+    videoEl2?: HTMLVideoElement | null;
     crossfader: number; // 0 (left) to 100 (right)
     transitionType: VideoTransitionType;
     cinemaMode: boolean;
     textFxState: TextFxState;
+    activeSample: Sample | null;
 }
 
 const FONT_FAMILY_MAP: Record<string, string> = {
@@ -24,7 +28,17 @@ const FONT_FAMILY_MAP: Record<string, string> = {
     'Inter': "'Inter', sans-serif",
 };
 
-export const MixOutput = forwardRef<HTMLCanvasElement, MixOutputProps>(({ stream1, stream2, crossfader, transitionType, cinemaMode, textFxState }, ref) => {
+export const MixOutput = forwardRef<HTMLCanvasElement, MixOutputProps>(({ 
+    stream1, 
+    stream2, 
+    videoEl1,
+    videoEl2,
+    crossfader, 
+    transitionType, 
+    cinemaMode, 
+    textFxState,
+    activeSample,
+}, ref) => {
     const video1Ref = useRef<HTMLVideoElement>(null);
     const video2Ref = useRef<HTMLVideoElement>(null);
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -113,8 +127,8 @@ export const MixOutput = forwardRef<HTMLCanvasElement, MixOutputProps>(({ stream
 
     useEffect(() => {
         const canvas = canvasRef.current;
-        const video1 = video1Ref.current;
-        const video2 = video2Ref.current;
+        const video1 = video1Ref.current; // Hidden video element for mix bus
+        const video2 = video2Ref.current; // Hidden video element for mix bus
         const ctx = canvas?.getContext('2d');
 
         const renderFrame = () => {
@@ -127,23 +141,33 @@ export const MixOutput = forwardRef<HTMLCanvasElement, MixOutputProps>(({ stream
             ctx.fillStyle = 'black';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            const { style1, style2 } = getTransitionStyles();
+            // If a sample is active, render it directly
+            if (activeSample) {
+                const sampleVideoEl = activeSample.channelId === '1' ? videoEl1 : videoEl2;
+                if (sampleVideoEl && sampleVideoEl.readyState >= sampleVideoEl.HAVE_CURRENT_DATA && !sampleVideoEl.paused) {
+                    ctx.drawImage(sampleVideoEl, 0, 0, canvas.width, canvas.height);
+                }
+            } else {
+                 // Regular mix logic
+                const { style1, style2 } = getTransitionStyles();
 
-            // Draw video 1
-            if (video1 && video1.readyState >= video1.HAVE_CURRENT_DATA && !video1.paused) {
-                ctx.save();
-                ctx.globalAlpha = style1?.opacity ?? 1;
-                ctx.drawImage(video1, 0, 0, canvas.width, canvas.height);
-                ctx.restore();
+                // Draw video 1
+                if (video1 && video1.readyState >= video1.HAVE_CURRENT_DATA && !video1.paused) {
+                    ctx.save();
+                    ctx.globalAlpha = style1?.opacity ?? 1;
+                    ctx.drawImage(video1, 0, 0, canvas.width, canvas.height);
+                    ctx.restore();
+                }
+                
+                // Draw video 2
+                if (video2 && video2.readyState >= video2.HAVE_CURRENT_DATA && !video2.paused) {
+                    ctx.save();
+                    ctx.globalAlpha = style2?.opacity ?? 1;
+                    ctx.drawImage(video2, 0, 0, canvas.width, canvas.height);
+                    ctx.restore();
+                }
             }
-            
-            // Draw video 2
-            if (video2 && video2.readyState >= video2.HAVE_CURRENT_DATA && !video2.paused) {
-                 ctx.save();
-                ctx.globalAlpha = style2?.opacity ?? 1;
-                ctx.drawImage(video2, 0, 0, canvas.width, canvas.height);
-                ctx.restore();
-            }
+
 
             // Draw Text Overlay
             if (textFxState.visible) {
@@ -188,7 +212,7 @@ export const MixOutput = forwardRef<HTMLCanvasElement, MixOutputProps>(({ stream
             }
         };
 
-    }, [stream1, stream2, crossfader, transitionType, cinemaMode, textFxState]);
+    }, [crossfader, transitionType, cinemaMode, textFxState, activeSample, videoEl1, videoEl2, stream1, stream2]);
 
 
     const hasVideo1 = !!stream1;
@@ -206,7 +230,7 @@ export const MixOutput = forwardRef<HTMLCanvasElement, MixOutputProps>(({ stream
                 className="w-full h-full object-contain"
             />
 
-            {!hasVideo1 && !hasVideo2 && (
+            {!hasVideo1 && !hasVideo2 && !activeSample &&(
                  <div className="absolute inset-0 flex items-center justify-center text-center pointer-events-none">
                     <div>
                         <Monitor size={48} className="mx-auto text-primary" />

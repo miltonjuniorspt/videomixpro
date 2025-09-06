@@ -63,6 +63,8 @@ export default function VideoMixProPage() {
   
   // MPC Sampler State
   const [samples, setSamples] = useState<Record<string, Sample>>({});
+  const [activeSampleOutput, setActiveSampleOutput] = useState<Sample | null>(null);
+
 
   useEffect(() => {
     // Initialize the master AudioContext
@@ -253,17 +255,18 @@ export default function VideoMixProPage() {
 
     if (video1Loaded && !video2Loaded) {
       activeChannelId = '1';
+      channelRef = channel1Ref;
     } else if (!video1Loaded && video2Loaded) {
       activeChannelId = '2';
+      channelRef = channel2Ref;
     } else if (video1Loaded && video2Loaded) {
       activeChannelId = crossfader < 50 ? '1' : '2';
+      channelRef = activeChannelId === '1' ? channel1Ref : channel2Ref;
     } else {
       toast({ variant: 'destructive', title: 'Nenhum vídeo carregado', description: 'Carregue um vídeo em um dos canais para criar um sample.' });
       return;
     }
     
-    channelRef = activeChannelId === '1' ? channel1Ref : channel2Ref;
-
     const existingSample = samples[padId];
     if (existingSample) {
         handleClearSample(padId);
@@ -297,15 +300,18 @@ export default function VideoMixProPage() {
           toast({ 
               variant: 'destructive', 
               title: 'Vídeo Incorreto', 
-              description: `O vídeo "${sample.videoName}" não está carregado no Canal ${sample.channelId}.` 
+              description: `O vídeo "${sample.videoName}" não está carregado no Canal ${sample.channelId}. Carregue o vídeo correto para tocar este sample.` 
           });
           return;
       }
 
       channelRef.current?.seekTo(sample.cueTime);
       channelRef.current?.play();
+      setActiveSampleOutput(sample);
+
       setTimeout(() => {
         channelRef.current?.pause();
+        setActiveSampleOutput(null);
       }, 8000);
   };
 
@@ -336,10 +342,13 @@ export default function VideoMixProPage() {
                 ref={outputCanvasRef}
                 stream1={stream1}
                 stream2={stream2}
+                videoEl1={channel1Ref.current?.getVideoElement()}
+                videoEl2={channel2Ref.current?.getVideoElement()}
                 crossfader={crossfader}
                 transitionType={videoTransition}
                 cinemaMode={cinemaMode}
                 textFxState={textFxState}
+                activeSample={activeSampleOutput}
               />
             </div>
             {viewMode === 'mixer' ? (
