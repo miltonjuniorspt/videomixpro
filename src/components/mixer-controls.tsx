@@ -10,9 +10,10 @@ import { AutomatedBpmDialog } from './automated-bpm-dialog';
 import { Slider } from './ui/slider';
 import { Input } from './ui/input';
 import type { TextFxState } from './text-overlay';
-import { VideoFxPopover } from './video-fx-popover';
+import { VideoFxPopover, type VideoTransitionType } from './video-fx-popover';
 import { TextFxPopover } from './text-fx-popover';
 import { cn } from '@/lib/utils';
+import { Tabs, TabsList, TabsTrigger } from './ui/tabs';
 
 
 interface MixerControlsProps {
@@ -32,6 +33,8 @@ interface MixerControlsProps {
   isRecording: boolean;
   onRecToggle: () => void;
   isRendering: boolean;
+  viewMode: 'mixer' | 'mpc';
+  onViewModeChange: (mode: 'mixer' | 'mpc') => void;
 }
 
 export const MixerControls: FC<MixerControlsProps> = ({ 
@@ -51,6 +54,8 @@ export const MixerControls: FC<MixerControlsProps> = ({
     isRecording,
     onRecToggle,
     isRendering,
+    viewMode,
+    onViewModeChange
 }) => {
     return (
         <div className="flex flex-col gap-4 w-full max-w-4xl items-center">
@@ -89,28 +94,42 @@ export const MixerControls: FC<MixerControlsProps> = ({
                     thumbClassName="h-5 w-3 rounded-none bg-neutral-500 border-neutral-400"
                 />
             </div>
-            <div className="flex items-center justify-center gap-4 pt-2">
-                <VideoFxPopover 
-                    videoTransition={videoTransition}
-                    onVideoTransitionChange={onVideoTransitionChange}
-                />
-                <TextFxPopover
-                    textFxState={textFxState}
-                    onTextFxChange={onTextFxChange}
-                />
-                 <Button 
-                    size="default" 
-                    variant="destructive"
-                    className={cn(
-                        "w-24 h-10 rounded-md",
-                        !isRecording && "bg-muted-foreground hover:bg-destructive/90"
-                    )}
-                    onClick={onRecToggle}
-                    disabled={isRendering}
-                    >
-                    {isRendering ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Radio className="mr-2 h-4 w-4" />}
-                    {isRendering ? '...' : 'REC'}
-                </Button>
+             <div className="w-full flex justify-between items-center gap-4 pt-2">
+                <div className="flex items-center gap-2">
+                    <Tabs value={viewMode} onValueChange={(v) => onViewModeChange(v as any)} className="w-[150px]">
+                        <TabsList className="grid w-full grid-cols-2 h-10">
+                            <TabsTrigger value="mixer">Mixer</TabsTrigger>
+                            <TabsTrigger value="mpc">MPC</TabsTrigger>
+                        </TabsList>
+                    </Tabs>
+                </div>
+
+                <div className="flex items-center justify-center gap-2">
+                    <VideoFxPopover 
+                        videoTransition={videoTransition}
+                        onVideoTransitionChange={onVideoTransitionChange}
+                    />
+                    <TextFxPopover
+                        textFxState={textFxState}
+                        onTextFxChange={onTextFxChange}
+                    />
+                </div>
+                
+                 <div className="flex items-center justify-end w-[150px]">
+                    <Button 
+                        size="default" 
+                        variant="destructive"
+                        className={cn(
+                            "w-24 h-10 rounded-md",
+                            !isRecording && "bg-muted-foreground hover:bg-destructive/90"
+                        )}
+                        onClick={onRecToggle}
+                        disabled={isRendering}
+                        >
+                        {isRendering ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Radio className="mr-2 h-4 w-4" />}
+                        {isRendering ? '...' : 'REC'}
+                    </Button>
+                 </div>
             </div>
         </div>
     );

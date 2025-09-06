@@ -24,7 +24,7 @@ export default function VideoMixProPage() {
   const [gain2, setGain2] = useState(50);
   const [cue1, setCue1] = useState(false);
   const [cue2, setCue2] = useState(false);
-  const [videoTransition, setVideoTransition] = useState('blend');
+  const [videoTransition, setVideoTransition] = useState<VideoTransitionType>('blend');
   const [cinemaMode, setCinemaMode] = useState(false);
   
   const [stream1, setStream1] = useState<MediaStream | null>(null);
@@ -233,11 +233,6 @@ export default function VideoMixProPage() {
         event.preventDefault();
         handleToggleRecording();
       }
-
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        setViewMode(current => current === 'mixer' ? 'mpc' : 'mixer');
-      }
     };
 
     window.addEventListener('keydown', handleKeyDown);
@@ -328,6 +323,8 @@ export default function VideoMixProPage() {
                     isRecording={isRecording}
                     onRecToggle={handleToggleRecording}
                     isRendering={isRendering}
+                    viewMode={viewMode}
+                    onViewModeChange={setViewMode}
                 />
             </div>
             <div className="flex justify-end">
