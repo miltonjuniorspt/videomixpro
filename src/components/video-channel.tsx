@@ -249,7 +249,10 @@ export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
                             </div>
                         </div>
                         <div className="flex justify-between items-center">
-                            <Label>Pitch</Label>
+                            <div className="flex items-center gap-2">
+                                <Label>Pitch</Label>
+                                <div className={cn("w-2 h-2 rounded-full bg-muted transition-colors", pitch === 0 && "bg-primary shadow-[0_0_4px_hsl(var(--primary))]")}></div>
+                            </div>
                             <span className="text-xs font-mono text-muted-foreground">{pitch > 0 ? '+' : ''}{pitch.toFixed(2)}%</span>
                         </div>
                         <Slider value={[pitch]} onValueChange={v => setPitch(v[0])} max={pitchRange} min={-pitchRange} step={0.01} />
