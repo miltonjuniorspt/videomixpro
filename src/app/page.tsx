@@ -77,22 +77,30 @@ export default function VideoMixProPage() {
         audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
         mediaStreamDestinationRef.current = audioContextRef.current.createMediaStreamDestination();
     }
+  }, []);
 
-    // Connect sample players to audio context
-    if (audioContextRef.current && mediaStreamDestinationRef.current) {
-        const audioCtx = audioContextRef.current;
-        const destination = mediaStreamDestinationRef.current;
-        
-        samplePlayerRefs.current.forEach((player, index) => {
-            if (player && !sampleAudioNodes.current[index]) {
+  // Connect sample players to the master destination
+  useEffect(() => {
+    if (!audioContextRef.current || !mediaStreamDestinationRef.current) return;
+    
+    const audioCtx = audioContextRef.current;
+    const destination = mediaStreamDestinationRef.current;
+
+    samplePlayerRefs.current.forEach((player, index) => {
+        if (player && !sampleAudioNodes.current[index]) {
+            try {
                 const source = audioCtx.createMediaElementSource(player);
                 source.connect(audioCtx.destination); // Play through speakers
                 source.connect(destination);       // Connect to recording destination
                 sampleAudioNodes.current[index] = source;
+            } catch (error) {
+                // This can happen if the element is not ready, we'll retry on next render.
+                console.warn(`Could not connect audio for sample player ${index}:`, error);
             }
-        });
-    }
-  }, []);
+        }
+    });
+
+  });
 
   // Connect channel outputs to the master destination
   useEffect(() => {
@@ -102,14 +110,17 @@ export default function VideoMixProPage() {
     const ch2Output = channel2Ref.current?.getAudioOutputNode();
     
     // Disconnect any previous connections to avoid duplicates
-    ch1Output?.disconnect();
-    ch2Output?.disconnect();
+    const ch1Node = sourceNodeRef.current;
+    const ch2Node = sourceNodeRef.current;
+
 
     if (ch1Output) {
+      ch1Output.disconnect();
       ch1Output.connect(audioContextRef.current.destination); // Play through speakers
       ch1Output.connect(mediaStreamDestinationRef.current); // Connect to recording destination
     }
     if (ch2Output) {
+      ch2Output.disconnect();
       ch2Output.connect(audioContextRef.current.destination); // Play through speakers
       ch2Output.connect(mediaStreamDestinationRef.current); // Connect to recording destination
     }
@@ -264,16 +275,17 @@ export default function VideoMixProPage() {
 
 
   const handleSetSample = (padId: string) => {
-    let activeChannelRef: React.RefObject<VideoChannelHandle> | null = null;
     const video1File = channel1Ref.current?.getVideoFile();
     const video2File = channel2Ref.current?.getVideoFile();
+
+    let activeChannelRef: React.RefObject<VideoChannelHandle> | null = null;
 
     if (video1File && !video2File) {
         activeChannelRef = channel1Ref;
     } else if (!video1File && video2File) {
         activeChannelRef = channel2Ref;
     } else if (video1File && video2File) {
-        activeChannelRef = crossfader < 50 ? channel1Ref : channel2Ref;
+        activeChannelRef = crossfader <= 50 ? channel1Ref : channel2Ref;
     } else {
       toast({ variant: 'destructive', title: 'Nenhum vídeo carregado', description: 'Carregue um vídeo em um dos canais para criar um sample.' });
       return;
@@ -291,6 +303,7 @@ export default function VideoMixProPage() {
 
     const objectURL = URL.createObjectURL(videoFile);
     samplePlayer.src = objectURL;
+    samplePlayer.load();
     
     setSamples(prev => ({
         ...prev,
@@ -315,7 +328,7 @@ export default function VideoMixProPage() {
     }
     
     samplePlayer.currentTime = sample.cueTime;
-    samplePlayer.play();
+    samplePlayer.play().catch(e => console.error("Error playing sample:", e));
     setActiveSampleOutput({ videoElement: samplePlayer });
 
     setTimeout(() => {
@@ -334,7 +347,12 @@ export default function VideoMixProPage() {
       if (samplePlayer) {
           samplePlayer.pause();
           samplePlayer.removeAttribute('src');
-          samplePlayer.load();
+          samplePlayer.load(); // Important to release memory
+          // Also disconnect the audio node if it exists
+          if(sampleAudioNodes.current[sample.padIndex]) {
+            sampleAudioNodes.current[sample.padIndex]?.disconnect();
+            sampleAudioNodes.current[sample.padIndex] = null;
+          }
       }
 
       const newSamples = {...samples};
@@ -356,7 +374,6 @@ export default function VideoMixProPage() {
                   key={i} 
                   ref={el => samplePlayerRefs.current[i] = el}
                   crossOrigin="anonymous"
-                  muted // Mute here, audio is handled by Web Audio API
               />
           ))}
       </div>
@@ -456,3 +473,5 @@ export default function VideoMixProPage() {
     </div>
   );
 }
+
+    
