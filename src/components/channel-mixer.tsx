@@ -35,19 +35,37 @@ interface ChannelMixerProps {
 }
 
 const Knob = ({ label, value, onChange }: { label: string; value: number; onChange: (v: number) => void }) => {
+    // Generate tick marks for the knob
+    const ticks = Array.from({ length: 11 }, (_, i) => {
+        const rotation = -135 + i * 27; // from -135 to 135 degrees
+        return (
+            <div
+                key={i}
+                className="absolute w-px h-1 bg-neutral-500/80"
+                style={{
+                    top: '2px',
+                    left: '50%',
+                    transform: `rotate(${rotation}deg) translateY(-21px)`,
+                    transformOrigin: '0 23px',
+                }}
+            />
+        );
+    });
+
     return (
         <div className="flex flex-col items-center gap-2">
-            <div className="relative w-12 h-12">
+            <div className="relative w-14 h-14">
+                {ticks}
                  <Slider
                     value={[value]}
                     onValueChange={(v) => onChange(v[0])}
                     max={100}
                     min={-100}
                     step={1}
-                    className="w-12 h-12 opacity-0 cursor-pointer absolute inset-0 z-10"
+                    className="w-14 h-14 opacity-0 cursor-pointer absolute inset-0 z-10"
                 />
-                <div className="w-12 h-12 rounded-full bg-gradient-to-b from-neutral-800 to-neutral-900 shadow-inner shadow-black/50 border border-neutral-700/50 flex items-center justify-center">
-                    <div className="w-10 h-10 rounded-full bg-gradient-to-b from-neutral-700 to-neutral-800 border-t border-neutral-600 shadow-md shadow-black/60 flex items-center justify-center">
+                <div className="w-14 h-14 rounded-full bg-gradient-to-b from-neutral-800 to-neutral-900 shadow-inner shadow-black/50 border border-neutral-700/50 flex items-center justify-center">
+                    <div className="w-12 h-12 rounded-full bg-gradient-to-b from-neutral-700 to-neutral-800 border-t border-neutral-600 shadow-md shadow-black/60 flex items-center justify-center">
                          <div 
                             className="w-1 h-3 bg-primary rounded-full origin-center shadow-[0_0_2px_hsl(var(--primary))]"
                             style={{ transform: `rotate(${value * 1.35}deg) translateY(-6px)`}}
@@ -83,6 +101,35 @@ const VUBar = ({ level }: { level: number }) => {
     );
   };
 
+const VolumeFader = ({ value, onChange }: { value: number; onChange: (v: number) => void }) => {
+    return (
+        <div className="relative w-10 h-48 flex justify-center">
+            {/* Track */}
+            <div className="absolute top-0 bottom-0 w-1 bg-neutral-900 rounded-full shadow-inner shadow-black/50" />
+            
+            {/* Ruler */}
+            <div className="absolute top-2 bottom-2 w-full text-neutral-500 text-[8px] flex flex-col justify-between">
+                {Array.from({ length: 11 }).map((_, i) => (
+                    <div key={i} className="flex justify-between items-center h-0">
+                        <div className="w-2 h-px bg-neutral-600" />
+                        <div className="w-2 h-px bg-neutral-600" />
+                    </div>
+                ))}
+            </div>
+
+            <div className="relative h-full w-full">
+                <Slider 
+                    value={[value]} 
+                    onValueChange={(v) => onChange(v[0])} 
+                    orientation="vertical" 
+                    className="[&>span:first-child]:bg-transparent"
+                    thumbClassName="h-6 w-10 rounded-sm bg-gradient-to-b from-neutral-600 to-neutral-800 border-b border-neutral-900 shadow-md cursor-pointer block"
+                />
+            </div>
+        </div>
+    );
+};
+
 export function ChannelMixer({ 
     volume1, setVolume1, volume2, setVolume2, 
     eq1, setEq1, eq2, setEq2,
@@ -107,18 +154,14 @@ export function ChannelMixer({
                     <div className="grid grid-cols-2 gap-4">
                         <div className="flex flex-col items-center gap-2">
                              <Knob label="Ganho" value={gain1} onChange={setGain1} />
-                             <div className="h-48 w-4 flex flex-col items-center pt-2">
-                                <Slider value={[volume1]} onValueChange={(v) => setVolume1(v[0])} orientation="vertical" className="h-full" />
-                            </div>
+                             <VolumeFader value={volume1} onChange={setVolume1} />
                             <Button variant={cue1 ? "default" : "outline"} size="icon" onClick={() => setCue1(!cue1)}>
                                 <Headphones />
                             </Button>
                         </div>
                          <div className="flex flex-col items-center gap-2">
                              <Knob label="Ganho" value={gain2} onChange={setGain2} />
-                             <div className="h-48 w-4 flex flex-col items-center pt-2">
-                                <Slider value={[volume2]} onValueChange={(v) => setVolume2(v[0])} orientation="vertical" className="h-full" />
-                            </div>
+                             <VolumeFader value={volume2} onChange={setVolume2} />
                             <Button variant={cue2 ? "default" : "outline"} size="icon" onClick={() => setCue2(!cue2)}>
                                 <Headphones />
                             </Button>
