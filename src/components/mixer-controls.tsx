@@ -4,7 +4,7 @@ import type { FC } from 'react';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
-import { GitMerge, Blend, RectangleHorizontal, Sparkles, ArrowRightLeft, ZoomIn, Focus, AppWindow, ChevronsRightLeft, FlipVertical, Moon, Signal, Star, Diamond, CircleDot, Clock, AppWindowMac, Rows, Move3d, Box, Pilcrow, RefreshCw, StickyNote, Type } from 'lucide-react';
+import { GitMerge, Blend, RectangleHorizontal, Sparkles, ArrowRightLeft, ZoomIn, Focus, AppWindow, ChevronsRightLeft, FlipVertical, Moon, Signal, Star, Diamond, CircleDot, Clock, AppWindowMac, Rows, Pilcrow, RefreshCw, StickyNote, Type, Move3d, Box } from 'lucide-react';
 import { AutomatedMixingDialog } from './automated-mixing-dialog';
 import { AutomatedBpmDialog } from './automated-bpm-dialog';
 import { Slider } from './ui/slider';
@@ -126,7 +126,7 @@ export const MixerControls: FC<MixerControlsProps> = ({
                     />
                 </div>
                 <div className="grid grid-cols-3 gap-4">
-                    <Card className="p-3 bg-card/50 col-span-2">
+                    <Card className="p-3 bg-card/50 col-span-1">
                         <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground px-1">VIDEO FX</Label>
                         <div className="grid grid-cols-6 gap-1 mt-2">
                             {videoFxButtons.map((fx) => (
@@ -143,7 +143,7 @@ export const MixerControls: FC<MixerControlsProps> = ({
                             ))}
                         </div>
                     </Card>
-                    <Card className="p-3 bg-card/50 col-span-1">
+                    <Card className="p-3 bg-card/50 col-span-2">
                          <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground px-1">TEXT FX</Label>
                          <TextFxControls state={textFxState} onStateChange={onTextFxChange} />
                     </Card>
