@@ -36,7 +36,7 @@ const VUBar = ({ level }: { level: number; }) => {
     
     const segments = Array.from({ length: 12 });
     return (
-      <div className="flex flex-col-reverse gap-0.5 w-2.5 items-center">
+      <div className="flex flex-col-reverse items-center w-2.5 gap-0.5">
         {segments.map((_, i) => (
           <div
             key={i}
@@ -58,7 +58,7 @@ const VUBar = ({ level }: { level: number; }) => {
 
 const VolumeFader = ({ value, onChange, disabled }: { value: number; onChange: (v: number) => void; disabled?: boolean }) => {
     return (
-      <div className="relative h-48 flex justify-center">
+      <div className="relative flex justify-center h-48">
         <Slider
           value={[value]}
           onValueChange={(v) => onChange(v[0])}
@@ -79,7 +79,7 @@ export function ChannelMixer({
 }: ChannelMixerProps) {
     return (
         <Card className="w-full max-w-md p-4 bg-gradient-to-b from-neutral-900 to-black backdrop-blur-sm shadow-2xl border border-black/50 rounded-xl">
-            <div className="grid grid-cols-[1fr_auto_1fr] items-start gap-4">
+            <div className="grid grid-cols-[1fr_auto_1.2fr] items-start gap-4">
                 {/* Channel 1 */}
                 <div className="flex flex-col items-center gap-3">
                     <Knob label="GAIN" value={gain1} onChange={setGain1} min={0} max={100} />
@@ -89,24 +89,24 @@ export function ChannelMixer({
                 </div>
                 
                 {/* Center Section */}
-                <div className="flex items-start justify-between pt-1 border-x border-black/30 px-4 h-full">
+                <div className="flex items-start justify-between h-full px-4 border-x border-black/30">
                     {/* Channel 1 Fader */}
                     <div className="flex flex-col items-center gap-2">
-                         <div className="h-20 flex items-center justify-center">
+                         <div className="flex items-center justify-center h-20">
                             <VUBar level={volume1} />
                          </div>
                          <VolumeFader value={volume1} onChange={setVolume1} />
-                        <Button variant={cue1 ? "default" : "outline"} size="icon" onClick={() => setCue1(!cue1)} className="h-9 w-9 border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
+                        <Button variant={cue1 ? "default" : "outline"} size="icon" onClick={() => setCue1(!cue1)} className="w-9 h-9 border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
                             <Headphones className="h-5 w-5"/>
                         </Button>
                     </div>
                      {/* Channel 2 Fader */}
                      <div className="flex flex-col items-center gap-2">
-                        <div className="h-20 flex items-center justify-center">
+                        <div className="flex items-center justify-center h-20">
                             <VUBar level={volume2} />
                         </div>
                         <VolumeFader value={volume2} onChange={setVolume2} />
-                        <Button variant={cue2 ? "default" : "outline"} size="icon" onClick={() => setCue2(!cue2)} className="h-9 w-9 border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
+                        <Button variant={cue2 ? "default" : "outline"} size="icon" onClick={() => setCue2(!cue2)} className="w-9 h-9 border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
                             <Headphones className="h-5 w-5"/>
                         </Button>
                     </div>
