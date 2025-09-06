@@ -20,9 +20,6 @@ export const MainControls: FC<MainControlsProps> = ({ isPlaying, onPlayPauseTogg
                     <Square className="w-6 h-6" />
                 </Button>
             </div>
-            <div className="font-mono tabular-nums text-sm text-muted-foreground">
-                <span className="text-foreground">00:01:32</span> / 00:04:15
-            </div>
         </div>
     );
 };
