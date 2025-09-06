@@ -3,6 +3,9 @@
 import { Slider } from "@/components/ui/slider";
 import { Label } from "@/components/ui/label";
 import { Card } from "./ui/card";
+import { Button } from "./ui/button";
+import { Headphones, Volume2 } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 type EqState = { high: number; mid: number; low: number };
 
@@ -15,6 +18,20 @@ interface ChannelMixerProps {
     setEq1: (val: EqState) => void;
     eq2: EqState;
     setEq2: (val: EqState) => void;
+    gain1: number;
+    setGain1: (val: number) => void;
+    gain2: number;
+    setGain2: (val: number) => void;
+    filter1: number;
+    setFilter1: (val: number) => void;
+    filter2: number;
+    setFilter2: (val: number) => void;
+    cue1: boolean;
+    setCue1: (val: boolean) => void;
+    cue2: boolean;
+    setCue2: (val: boolean) => void;
+    crossfader: number;
+    setCrossfader: (val: number) => void;
 }
 
 const Knob = ({ label, value, onChange }: { label: string; value: number; onChange: (v: number) => void }) => {
@@ -38,52 +55,101 @@ const Knob = ({ label, value, onChange }: { label: string; value: number; onChan
                     </div>
                 </div>
             </div>
-            <Label className="text-xs font-semibold text-muted-foreground">{label}</Label>
+            <Label className="text-xs font-semibold uppercase text-muted-foreground">{label}</Label>
         </div>
     );
 };
 
-export function ChannelMixer({ volume1, setVolume1, volume2, setVolume2, eq1, setEq1, eq2, setEq2 }: ChannelMixerProps) {
+const VUBar = ({ level }: { level: number }) => {
+    const segments = Array.from({ length: 12 });
     return (
-        <Card className="w-full max-w-xs p-4 bg-card/80 backdrop-blur-sm">
-            <div className="grid grid-cols-2 gap-4">
+      <div className="flex flex-col-reverse gap-1">
+        {segments.map((_, i) => (
+          <div
+            key={i}
+            className={cn(
+              'h-2 w-2 rounded-sm transition-colors',
+              (i / segments.length) * 100 < level
+                ? i > 9
+                  ? 'bg-destructive'
+                  : i > 6
+                  ? 'bg-yellow-500'
+                  : 'bg-green-500'
+                : 'bg-muted/30'
+            )}
+          />
+        ))}
+      </div>
+    );
+  };
+
+export function ChannelMixer({ 
+    volume1, setVolume1, volume2, setVolume2, 
+    eq1, setEq1, eq2, setEq2,
+    gain1, setGain1, gain2, setGain2,
+    filter1, setFilter1, filter2, setFilter2,
+    cue1, setCue1, cue2, setCue2,
+    crossfader, setCrossfader
+}: ChannelMixerProps) {
+    return (
+        <Card className="w-full max-w-sm p-4 bg-card/80 backdrop-blur-sm shadow-xl">
+            <div className="grid grid-cols-[1fr_auto_1fr] items-start gap-4">
                 {/* Channel 1 */}
-                <div className="flex flex-col items-center gap-3 border-r border-border pr-4">
-                    <Label className="font-bold">CH 1</Label>
-                    <div className="flex flex-col gap-3">
-                        <Knob label="HIGH" value={eq1.high} onChange={(v) => setEq1({...eq1, high: v})} />
-                        <Knob label="MID" value={eq1.mid} onChange={(v) => setEq1({...eq1, mid: v})} />
-                        <Knob label="LOW" value={eq1.low} onChange={(v) => setEq1({...eq1, low: v})} />
-                    </div>
-                    <div className="h-24 w-8 flex flex-col items-center pt-2">
-                         <Slider
-                            value={[volume1]}
-                            onValueChange={(v) => setVolume1(v[0])}
-                            orientation="vertical"
-                            className="h-full"
-                        />
-                    </div>
-                    <Label className="text-xs font-semibold text-muted-foreground">VOL</Label>
+                <div className="flex flex-col items-center gap-4">
+                    <Knob label="Agudo" value={eq1.high} onChange={(v) => setEq1({...eq1, high: v})} />
+                    <Knob label="Médio" value={eq1.mid} onChange={(v) => setEq1({...eq1, mid: v})} />
+                    <Knob label="Grave" value={eq1.low} onChange={(v) => setEq1({...eq1, low: v})} />
+                    <Knob label="Filtro" value={filter1} onChange={setFilter1} />
                 </div>
+                
+                {/* Center Section */}
+                <div className="flex flex-col items-center gap-4 pt-1">
+                    <div className="grid grid-cols-2 gap-4">
+                        <div className="flex flex-col items-center gap-2">
+                             <Knob label="Ganho" value={gain1} onChange={setGain1} />
+                             <div className="h-48 w-8 flex flex-col items-center pt-2">
+                                <Slider value={[volume1]} onValueChange={(v) => setVolume1(v[0])} orientation="vertical" className="h-full" />
+                            </div>
+                            <Button variant={cue1 ? "default" : "outline"} size="icon" onClick={() => setCue1(!cue1)}>
+                                <Headphones />
+                            </Button>
+                        </div>
+                         <div className="flex flex-col items-center gap-2">
+                             <Knob label="Ganho" value={gain2} onChange={setGain2} />
+                             <div className="h-48 w-8 flex flex-col items-center pt-2">
+                                <Slider value={[volume2]} onValueChange={(v) => setVolume2(v[0])} orientation="vertical" className="h-full" />
+                            </div>
+                            <Button variant={cue2 ? "default" : "outline"} size="icon" onClick={() => setCue2(!cue2)}>
+                                <Headphones />
+                            </Button>
+                        </div>
+                    </div>
+                </div>
+
                 {/* Channel 2 */}
-                <div className="flex flex-col items-center gap-3">
-                     <Label className="font-bold">CH 2</Label>
-                    <div className="flex flex-col gap-3">
-                        <Knob label="HIGH" value={eq2.high} onChange={(v) => setEq2({...eq2, high: v})} />
-                        <Knob label="MID" value={eq2.mid} onChange={(v) => setEq2({...eq2, mid: v})} />
-                        <Knob label="LOW" value={eq2.low} onChange={(v) => setEq2({...eq2, low: v})} />
-                    </div>
-                     <div className="h-24 w-8 flex flex-col items-center pt-2">
-                         <Slider
-                            value={[volume2]}
-                            onValueChange={(v) => setVolume2(v[0])}
-                            orientation="vertical"
-                            className="h-full"
-                        />
-                    </div>
-                    <Label className="text-xs font-semibold text-muted-foreground">VOL</Label>
+                <div className="flex flex-col items-center gap-4">
+                    <Knob label="Agudo" value={eq2.high} onChange={(v) => setEq2({...eq2, high: v})} />
+                    <Knob label="Médio" value={eq2.mid} onChange={(v) => setEq2({...eq2, mid: v})} />
+                    <Knob label="Grave" value={eq2.low} onChange={(v) => setEq2({...eq2, low: v})} />
+                    <Knob label="Filtro" value={filter2} onChange={setFilter2} />
                 </div>
             </div>
+             <div className="grid grid-cols-3 gap-2 mt-4 items-center justify-items-center">
+                    <div className="w-full h-full flex items-center justify-center">
+                        <VUBar level={volume1 * ( (100 - crossfader) / 100)} />
+                    </div>
+                    <div className="flex items-center gap-4 w-full px-2">
+                        <Slider 
+                            value={[crossfader]} 
+                            onValueChange={(v) => setCrossfader(v[0])} 
+                            className="w-full [&>span:first-child]:bg-gradient-to-l [&>span:first-child]:from-accent [&>span:first-child]:to-primary"
+                        />
+                    </div>
+                     <div className="w-full h-full flex items-center justify-center">
+                        <VUBar level={volume2 * (crossfader / 100)} />
+                    </div>
+             </div>
+
         </Card>
     );
 }
