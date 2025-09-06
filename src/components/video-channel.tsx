@@ -1,14 +1,14 @@
 'use client';
 
 import type { FC } from 'react';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { cn } from "@/lib/utils";
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
-import { UploadCloud, Music, Video, FileText } from 'lucide-react';
+import { Music, Video } from 'lucide-react';
 
 interface VideoChannelProps {
   id: string;
@@ -17,12 +17,30 @@ interface VideoChannelProps {
 
 export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
     const [videoFile, setVideoFile] = useState<File | null>(null);
+    const [videoUrl, setVideoUrl] = useState<string | null>(null);
     const [audioFile, setAudioFile] = useState<File | null>(null);
     const [pitch, setPitch] = useState(0);
 
-    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>, setter: (file: File | null) => void) => {
-        setter(e.target.files ? e.target.files[0] : null);
+    const handleVideoFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files ? e.target.files[0] : null;
+        setVideoFile(file);
     };
+
+    const handleAudioFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        setAudioFile(e.target.files ? e.target.files[0] : null);
+    };
+
+    useEffect(() => {
+        if (videoFile) {
+            const url = URL.createObjectURL(videoFile);
+            setVideoUrl(url);
+
+            return () => {
+                URL.revokeObjectURL(url);
+                setVideoUrl(null);
+            };
+        }
+    }, [videoFile]);
 
     return (
         <Card className={cn("flex flex-col shadow-lg", className)}>
@@ -31,12 +49,9 @@ export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
                 <div className="text-xs font-mono bg-muted px-2 py-1 rounded-md">00:00</div>
             </CardHeader>
             <CardContent className="flex-1 flex flex-col gap-4">
-                <div className="aspect-video bg-muted rounded-md flex items-center justify-center p-2 text-center">
-                    {videoFile ? (
-                        <div className="text-sm text-foreground space-y-1">
-                            <FileText className="mx-auto w-8 h-8 text-primary"/>
-                            <p className="font-semibold break-all">{videoFile.name}</p>
-                        </div>
+                <div className="aspect-video bg-muted rounded-md flex items-center justify-center p-2 text-center overflow-hidden">
+                    {videoUrl ? (
+                        <video src={videoUrl} muted className="w-full h-full object-cover" />
                     ) : (
                         <Video className="w-12 h-12 text-muted-foreground" />
                     )}
@@ -49,7 +64,7 @@ export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
                             <Video className="mr-2 h-4 w-4" /> Load Video
                            </label>
                         </Button>
-                        <Input id={`video-upload-${id}`} type="file" accept="video/*" className="hidden" onChange={e => handleFileChange(e, setVideoFile)} />
+                        <Input id={`video-upload-${id}`} type="file" accept="video/*" className="hidden" onChange={handleVideoFileChange} />
                         
                         <Label htmlFor={`audio-upload-${id}`} className="sr-only">Audio Track</Label>
                         <Button variant="outline" size="sm" asChild>
@@ -57,7 +72,7 @@ export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
                               <Music className="mr-2 h-4 w-4" /> Load Audio
                             </label>
                         </Button>
-                        <Input id={`audio-upload-${id}`} type="file" accept="audio/*" className="hidden" onChange={e => handleFileChange(e, setAudioFile)}/>
+                        <Input id={`audio-upload-${id}`} type="file" accept="audio/*" className="hidden" onChange={handleAudioFileChange}/>
                     </div>
                      {audioFile && (
                         <div className="text-xs text-muted-foreground flex items-center gap-2">
