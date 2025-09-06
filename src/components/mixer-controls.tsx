@@ -8,9 +8,11 @@ import { GitMerge, Waves } from 'lucide-react';
 import { AutomatedMixingDialog } from './automated-mixing-dialog';
 import { AutomatedBpmDialog } from './automated-bpm-dialog';
 import { Slider } from './ui/slider';
+import { Input } from './ui/input';
 
 interface MixerControlsProps {
   bpm: number;
+  onBpmChange: (value: number) => void;
   masterTempo: boolean;
   onMasterTempoChange: (value: boolean) => void;
   crossfader: number;
@@ -20,6 +22,7 @@ interface MixerControlsProps {
 
 export const MixerControls: FC<MixerControlsProps> = ({ 
     bpm, 
+    onBpmChange,
     masterTempo, 
     onMasterTempoChange, 
     crossfader, 
@@ -30,7 +33,12 @@ export const MixerControls: FC<MixerControlsProps> = ({
         <div className="flex flex-col gap-4 w-full max-w-md items-center">
             <div className="flex gap-6 items-center">
                 <div className="flex flex-col items-center gap-1">
-                    <div className="text-5xl font-bold font-mono tracking-tighter text-primary">{bpm.toFixed(2)}</div>
+                    <Input 
+                      type="number"
+                      value={bpm.toFixed(2)}
+                      onChange={(e) => onBpmChange(parseFloat(e.target.value))}
+                      className="w-36 text-5xl font-bold font-mono tracking-tighter text-primary bg-transparent border-none text-center h-auto p-0"
+                    />
                     <div className="text-sm font-semibold text-muted-foreground">BPM</div>
                 </div>
                 <div className="flex items-center gap-2">

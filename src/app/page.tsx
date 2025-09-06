@@ -128,6 +128,7 @@ export default function VideoMixProPage() {
             <div className="flex justify-center">
                  <MixerControls 
                     bpm={bpm} 
+                    onBpmChange={setBpm}
                     masterTempo={masterTempo} 
                     onMasterTempoChange={setMasterTempo} 
                     crossfader={crossfader}
