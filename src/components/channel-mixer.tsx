@@ -30,8 +30,6 @@ interface ChannelMixerProps {
     setCue1: (val: boolean) => void;
     cue2: boolean;
     setCue2: (val: boolean) => void;
-    crossfader: number;
-    setCrossfader: (val: number) => void;
 }
 
 const Knob = ({ label, value, onChange, min = -100, max = 100 }: { label: string; value: number; onChange: (v: number) => void, min?: number, max?:number }) => {
@@ -64,7 +62,11 @@ const Knob = ({ label, value, onChange, min = -100, max = 100 }: { label: string
     );
 };
 
-const VUBar = ({ level }: { level: number }) => {
+const VUBar = ({ level, crossfaderPosition }: { level: number; crossfaderPosition: 'left' | 'right' }) => {
+    // This is a simplified VU meter logic. In a real app, you'd analyze the audio stream.
+    // For now, we'll just use the volume level.
+    const effectiveLevel = level;
+    
     const segments = Array.from({ length: 12 });
     return (
       <div className="flex flex-col-reverse gap-0.5 w-2.5 items-center">
@@ -73,7 +75,7 @@ const VUBar = ({ level }: { level: number }) => {
             key={i}
             className={cn(
               'h-1.5 w-full rounded-sm transition-colors',
-              (i / segments.length) * 100 < level
+              (i / segments.length) * 100 < effectiveLevel
                 ? i > 9
                   ? 'bg-[#F04438]' // Red
                   : i > 6
@@ -107,8 +109,7 @@ export function ChannelMixer({
     eq1, setEq1, eq2, setEq2,
     gain1, setGain1, gain2, setGain2,
     filter1, setFilter1, filter2, setFilter2,
-    cue1, setCue1, cue2, setCue2,
-    crossfader, setCrossfader
+    cue1, setCue1, cue2, setCue2
 }: ChannelMixerProps) {
     return (
         <Card className="w-full max-w-md p-4 bg-gradient-to-b from-neutral-900 to-black backdrop-blur-sm shadow-2xl border border-black/50 rounded-xl">
@@ -124,8 +125,8 @@ export function ChannelMixer({
                 {/* Center Section */}
                 <div className="flex flex-col items-center gap-2 pt-1 border-x border-black/30 px-3">
                      <div className="grid grid-cols-2 gap-2 h-20 items-center justify-center">
-                        <VUBar level={volume1 * ( (100 - crossfader) / 100)} />
-                        <VUBar level={volume2 * (crossfader / 100)} />
+                        <VUBar level={volume1} crossfaderPosition="left" />
+                        <VUBar level={volume2} crossfaderPosition="right" />
                      </div>
                     <div className="grid grid-cols-2 gap-2">
                         <div className="flex flex-col items-center gap-2">
@@ -153,17 +154,7 @@ export function ChannelMixer({
             </div>
             <div className="grid grid-cols-[1fr_auto_1fr] mt-4 gap-4 items-center">
                 <Knob label="FILTER" value={filter1} onChange={setFilter1} />
-
-                <div className="flex flex-col items-center w-full px-2">
-                    <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-1">CROSSFADER</Label>
-                    <Slider 
-                        value={[crossfader]} 
-                        onValueChange={(v) => setCrossfader(v[0])} 
-                        className="w-full"
-                        thumbClassName="h-5 w-3 rounded-none bg-neutral-500 border-neutral-400"
-                    />
-                </div>
-                
+                <div className="w-24"></div>
                 <Knob label="FILTER" value={filter2} onChange={setFilter2} />
             </div>
 

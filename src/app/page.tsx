@@ -111,8 +111,6 @@ export default function VideoMixProPage() {
                 setCue1={setCue1}
                 cue2={cue2}
                 setCue2={setCue2}
-                crossfader={crossfader}
-                setCrossfader={setCrossfader}
             />
         </div>
         <VideoChannel ref={channel2Ref} id="2" onStreamReady={setStream2} />
@@ -121,7 +119,13 @@ export default function VideoMixProPage() {
         <div className="p-4 space-y-4">
             <div className="max-w-7xl mx-auto flex flex-col md:flex-row gap-6 items-center justify-between">
                 <MainControls isPlaying={isPlaying} onPlayPauseToggle={() => setIsPlaying(!isPlaying)} />
-                <MixerControls bpm={bpm} onBpmChange={setBpm} masterTempo={masterTempo} onMasterTempoChange={setMasterTempo} />
+                <MixerControls 
+                    bpm={bpm} 
+                    masterTempo={masterTempo} 
+                    onMasterTempoChange={setMasterTempo} 
+                    crossfader={crossfader}
+                    onCrossfaderChange={setCrossfader}
+                />
             </div>
         </div>
       </footer>
