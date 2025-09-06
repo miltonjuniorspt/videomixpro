@@ -40,9 +40,15 @@ export default function VideoMixProPage() {
 
   const channel1Ref = useRef<VideoChannelHandle>(null);
   const channel2Ref = useRef<VideoChannelHandle>(null);
+  const outputCanvasRef = useRef<HTMLCanvasElement>(null);
   
   const [originalBpm1, setOriginalBpm1] = useState<number | null>(null);
   const [originalBpm2, setOriginalBpm2] = useState<number | null>(null);
+
+  // Recording state
+  const [isRecording, setIsRecording] = useState(false);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const recordedChunksRef = useRef<Blob[]>([]);
 
   useEffect(() => {
     if (originalBpm1 && originalBpm2) {
@@ -111,6 +117,52 @@ export default function VideoMixProPage() {
       channel2Ref.current?.pause();
     }
   }, [isPlaying]);
+  
+  const handleToggleRecording = () => {
+    if (isRecording) {
+      stopRecording();
+    } else {
+      startRecording();
+    }
+  };
+
+  const startRecording = () => {
+    if (!outputCanvasRef.current) return;
+
+    const stream = outputCanvasRef.current.captureStream(30); // 30 FPS
+    mediaRecorderRef.current = new MediaRecorder(stream, {
+      mimeType: 'video/webm; codecs=vp9',
+    });
+
+    mediaRecorderRef.current.ondataavailable = (event) => {
+      if (event.data.size > 0) {
+        recordedChunksRef.current.push(event.data);
+      }
+    };
+
+    mediaRecorderRef.current.onstop = () => {
+      const blob = new Blob(recordedChunksRef.current, { type: 'video/mp4' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      document.body.appendChild(a);
+      a.style.display = 'none';
+      a.href = url;
+      a.download = 'videomix-output.mp4';
+      a.click();
+      window.URL.revokeObjectURL(url);
+      recordedChunksRef.current = [];
+    };
+
+    recordedChunksRef.current = [];
+    mediaRecorderRef.current.start();
+    setIsRecording(true);
+  };
+
+  const stopRecording = () => {
+    mediaRecorderRef.current?.stop();
+    setIsRecording(false);
+  };
+
 
   return (
     <div className="flex flex-col h-screen bg-background text-foreground font-body antialiased">
@@ -120,6 +172,7 @@ export default function VideoMixProPage() {
         <div className="flex flex-col gap-4 items-center h-full">
             <div className="relative w-full">
               <MixOutput
+                ref={outputCanvasRef}
                 stream1={stream1}
                 stream2={stream2}
                 crossfader={crossfader}
@@ -152,7 +205,12 @@ export default function VideoMixProPage() {
       <footer className="bg-card/70 border-t border-border backdrop-blur-sm">
         <div className="grid grid-cols-3 items-center p-4 max-w-7xl mx-auto">
             <div className="flex justify-start">
-                <MainControls isPlaying={isPlaying} onPlayPauseToggle={() => setIsPlaying(!isPlaying)} />
+                <MainControls 
+                    isPlaying={isPlaying} 
+                    onPlayPauseToggle={() => setIsPlaying(!isPlaying)}
+                    isRecording={isRecording}
+                    onRecToggle={handleToggleRecording}
+                />
             </div>
             <div className="flex justify-center">
                  <MixerControls 
