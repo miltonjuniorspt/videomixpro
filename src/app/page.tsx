@@ -46,7 +46,6 @@ export default function VideoMixProPage() {
   const channel1Ref = useRef<VideoChannelHandle>(null);
   const channel2Ref = useRef<VideoChannelHandle>(null);
   const outputCanvasRef = useRef<HTMLCanvasElement>(null);
-  const samplePlayerRef = useRef<HTMLVideoElement>(null);
   
   const [originalBpm1, setOriginalBpm1] = useState<number | null>(null);
   const [originalBpm2, setOriginalBpm2] = useState<number | null>(null);
@@ -64,7 +63,6 @@ export default function VideoMixProPage() {
   
   // MPC Sampler State
   const [samples, setSamples] = useState<Record<string, Sample>>({});
-  const [sampleVideoPool, setSampleVideoPool] = useState<Record<string, File>>({});
   const [activeSampleOutput, setActiveSampleOutput] = useState<Sample | null>(null);
 
 
@@ -72,13 +70,6 @@ export default function VideoMixProPage() {
     // Initialize the master AudioContext
     audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
     mediaStreamDestinationRef.current = audioContextRef.current.createMediaStreamDestination();
-    
-    // Connect sample player to audio context
-    if (samplePlayerRef.current && audioContextRef.current) {
-        const sampleSource = audioContextRef.current.createMediaElementSource(samplePlayerRef.current);
-        sampleSource.connect(audioContextRef.current.destination);
-        sampleSource.connect(mediaStreamDestinationRef.current);
-    }
   }, []);
 
   // Connect channel outputs to the master destination
@@ -256,26 +247,22 @@ export default function VideoMixProPage() {
 
     let activeChannelId: '1' | '2' | null = null;
     let channelRef: React.RefObject<VideoChannelHandle> | null = null;
-    let videoFile: File | null = null;
-
+    
     if (video1File && !video2File) {
-      activeChannelId = '1';
-      channelRef = channel1Ref;
-      videoFile = video1File;
+        activeChannelId = '1';
+        channelRef = channel1Ref;
     } else if (!video1File && video2File) {
-      activeChannelId = '2';
-      channelRef = channel2Ref;
-      videoFile = video2File;
+        activeChannelId = '2';
+        channelRef = channel2Ref;
     } else if (video1File && video2File) {
-      activeChannelId = crossfader < 50 ? '1' : '2';
-      channelRef = activeChannelId === '1' ? channel1Ref : channel2Ref;
-      videoFile = activeChannelId === '1' ? video1File : video2File;
+        activeChannelId = crossfader < 50 ? '1' : '2';
+        channelRef = activeChannelId === '1' ? channel1Ref : channel2Ref;
     } else {
       toast({ variant: 'destructive', title: 'Nenhum vídeo carregado', description: 'Carregue um vídeo em um dos canais para criar um sample.' });
       return;
     }
-    
-    if (samples[padId]) {
+
+    if (samples[padId] && samples[padId].channelId === activeChannelId && samples[padId].videoName === channelRef.current?.getVideoFileName()) {
         handleClearSample(padId);
         return;
     }
@@ -283,16 +270,11 @@ export default function VideoMixProPage() {
     const currentTime = channelRef.current?.getCurrentTime();
     const videoName = channelRef.current?.getVideoFileName();
 
-    if (typeof currentTime !== 'number' || !videoName || !videoFile) {
+    if (typeof currentTime !== 'number' || !videoName) {
         toast({ variant: 'destructive', title: 'Vídeo não carregado', description: `Carregue um vídeo no canal ${activeChannelId} primeiro.` });
         return;
     }
     
-    setSampleVideoPool(prev => ({
-        ...prev,
-        [videoName]: videoFile,
-    }));
-
     setSamples(prev => ({
         ...prev,
         [padId]: { channelId: activeChannelId as '1' | '2', cueTime: currentTime, videoName: videoName }
@@ -305,31 +287,25 @@ export default function VideoMixProPage() {
     const sample = samples[padId];
     if (!sample) return;
 
-    const videoFile = sampleVideoPool[sample.videoName];
-    if (!videoFile || !samplePlayerRef.current) {
-        toast({
+    const channelRef = sample.channelId === '1' ? channel1Ref : channel2Ref;
+    
+    if (channelRef.current?.getVideoFileName() !== sample.videoName) {
+         toast({
             variant: 'destructive',
-            title: 'Vídeo do Sample não encontrado',
-            description: `O vídeo original "${sample.videoName}" não está mais disponível.`
+            title: 'Vídeo Original Não Carregado',
+            description: `O vídeo do sample "${sample.videoName}" não está no Canal ${sample.channelId}.`
         });
         return;
     }
 
-    const player = samplePlayerRef.current;
-    
-    const objectUrl = URL.createObjectURL(videoFile);
-    player.src = objectUrl;
-    
-    player.onloadedmetadata = () => {
-        player.currentTime = sample.cueTime;
-        player.play();
-        setActiveSampleOutput(sample);
-    };
+    channelRef.current?.seekTo(sample.cueTime);
+    channelRef.current?.play();
+    setActiveSampleOutput(sample);
+
 
     setTimeout(() => {
-        player.pause();
+        channelRef.current?.pause();
         setActiveSampleOutput(null);
-        URL.revokeObjectURL(objectUrl);
     }, 8000);
   };
 
@@ -340,14 +316,6 @@ export default function VideoMixProPage() {
       const newSamples = {...samples};
       delete newSamples[padId];
       setSamples(newSamples);
-
-      // Check if other samples use the same video before removing from pool
-      const isVideoInUse = Object.values(newSamples).some(s => s.videoName === sample.videoName);
-      if (!isVideoInUse) {
-          const newPool = {...sampleVideoPool};
-          delete newPool[sample.videoName];
-          setSampleVideoPool(newPool);
-      }
       
       toast({ title: 'Sample Limpo', description: `${padId} está agora vazio.`});
   }
@@ -356,7 +324,6 @@ export default function VideoMixProPage() {
   return (
     <div className="flex flex-col h-screen bg-background text-foreground font-body antialiased">
       <Header />
-      <video ref={samplePlayerRef} className="hidden" />
       <main className="flex-1 grid grid-cols-1 md:grid-cols-3 gap-6 p-6 items-start overflow-y-auto">
         <VideoChannel
           ref={channel1Ref}
@@ -369,11 +336,8 @@ export default function VideoMixProPage() {
             <div className="relative w-full">
               <MixOutput
                 ref={outputCanvasRef}
-                stream1={stream1}
-                stream2={stream2}
                 videoEl1={channel1Ref.current?.getVideoElement()}
                 videoEl2={channel2Ref.current?.getVideoElement()}
-                sampleVideoEl={samplePlayerRef.current}
                 crossfader={crossfader}
                 transitionType={videoTransition}
                 cinemaMode={cinemaMode}

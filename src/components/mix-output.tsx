@@ -8,11 +8,8 @@ import { TextOverlay, type TextFxState } from './text-overlay';
 import type { Sample } from './mpc-sampler';
 
 interface MixOutputProps {
-    stream1: MediaStream | null;
-    stream2: MediaStream | null;
     videoEl1?: HTMLVideoElement | null;
     videoEl2?: HTMLVideoElement | null;
-    sampleVideoEl?: HTMLVideoElement | null;
     crossfader: number; // 0 (left) to 100 (right)
     transitionType: VideoTransitionType;
     cinemaMode: boolean;
@@ -30,40 +27,18 @@ const FONT_FAMILY_MAP: Record<string, string> = {
 };
 
 export const MixOutput = forwardRef<HTMLCanvasElement, MixOutputProps>(({ 
-    stream1, 
-    stream2, 
     videoEl1,
     videoEl2,
-    sampleVideoEl,
     crossfader, 
     transitionType, 
     cinemaMode, 
     textFxState,
     activeSample,
 }, ref) => {
-    const video1Ref = useRef<HTMLVideoElement>(null);
-    const video2Ref = useRef<HTMLVideoElement>(null);
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
     const animationFrameIdRef = useRef<number>();
 
     useImperativeHandle(ref, () => canvasRef.current!);
-
-
-    useEffect(() => {
-        const video1 = video1Ref.current;
-        if (video1 && stream1) {
-            video1.srcObject = stream1;
-            video1.play().catch(e => console.error("Error playing mix output 1:", e));
-        }
-    }, [stream1]);
-
-    useEffect(() => {
-        const video2 = video2Ref.current;
-        if (video2 && stream2) {
-            video2.srcObject = stream2;
-            video2.play().catch(e => console.error("Error playing mix output 2:", e));
-        }
-    }, [stream2]);
 
     const getTransitionStyles = () => {
         const progress = crossfader / 100; // 0 to 1
@@ -128,8 +103,6 @@ export const MixOutput = forwardRef<HTMLCanvasElement, MixOutputProps>(({
 
     useEffect(() => {
         const canvas = canvasRef.current;
-        const video1 = video1Ref.current;
-        const video2 = video2Ref.current;
         const ctx = canvas?.getContext('2d');
 
         const renderFrame = () => {
@@ -142,14 +115,13 @@ export const MixOutput = forwardRef<HTMLCanvasElement, MixOutputProps>(({
             ctx.fillStyle = 'black';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            // If a sample is active, render it directly
+            const sampleVideoEl = activeSample?.channelId === '1' ? videoEl1 : videoEl2;
+
             if (activeSample && sampleVideoEl && sampleVideoEl.readyState >= sampleVideoEl.HAVE_CURRENT_DATA && !sampleVideoEl.paused) {
                 ctx.drawImage(sampleVideoEl, 0, 0, canvas.width, canvas.height);
             } else {
-                 // Regular mix logic
-                const { style1, style2 } = getTransitionStyles();
+                 const { style1, style2 } = getTransitionStyles();
 
-                // Draw video 1
                 if (videoEl1 && videoEl1.readyState >= videoEl1.HAVE_CURRENT_DATA && !videoEl1.paused) {
                     ctx.save();
                     ctx.globalAlpha = style1?.opacity ?? 1;
@@ -157,7 +129,6 @@ export const MixOutput = forwardRef<HTMLCanvasElement, MixOutputProps>(({
                     ctx.restore();
                 }
                 
-                // Draw video 2
                 if (videoEl2 && videoEl2.readyState >= videoEl2.HAVE_CURRENT_DATA && !videoEl2.paused) {
                     ctx.save();
                     ctx.globalAlpha = style2?.opacity ?? 1;
@@ -167,7 +138,6 @@ export const MixOutput = forwardRef<HTMLCanvasElement, MixOutputProps>(({
             }
 
 
-            // Draw Text Overlay
             if (textFxState.visible) {
                  ctx.save();
                 ctx.font = `bold ${textFxState.fontSize}px ${FONT_FAMILY_MAP[textFxState.font] || 'sans-serif'}`;
@@ -189,7 +159,6 @@ export const MixOutput = forwardRef<HTMLCanvasElement, MixOutputProps>(({
                 ctx.restore();
             }
             
-            // Draw Cinema Bars
              if (cinemaMode) {
                 ctx.save();
                 ctx.fillStyle = 'black';
@@ -210,16 +179,13 @@ export const MixOutput = forwardRef<HTMLCanvasElement, MixOutputProps>(({
             }
         };
 
-    }, [crossfader, transitionType, cinemaMode, textFxState, activeSample, videoEl1, videoEl2, sampleVideoEl]);
+    }, [crossfader, transitionType, cinemaMode, textFxState, activeSample, videoEl1, videoEl2]);
 
 
-    const hasVideo = !!stream1 || !!stream2;
+    const hasVideo = !!videoEl1 || !!videoEl2;
 
     return (
         <div className="relative w-full aspect-video bg-card rounded-xl shadow-lg flex items-center justify-center text-muted-foreground border-2 border-primary/50 ring-4 ring-primary/20 overflow-hidden">
-            <video ref={video1Ref} playsInline muted className="hidden" />
-            <video ref={video2Ref} playsInline muted className="hidden" />
-            
             <canvas 
                 ref={canvasRef}
                 width={1024}
