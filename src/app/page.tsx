@@ -306,7 +306,7 @@ export default function VideoMixProPage() {
       channelRef.current?.play();
       setTimeout(() => {
         channelRef.current?.pause();
-      }, 4000);
+      }, 8000);
   };
 
   const handleClearSample = (padId: string) => {
@@ -323,10 +323,10 @@ export default function VideoMixProPage() {
     <div className="flex flex-col h-screen bg-background text-foreground font-body antialiased">
       <Header />
       <main className="flex-1 grid grid-cols-1 md:grid-cols-3 gap-6 p-6 items-start overflow-y-auto">
-        <VideoChannel 
-          ref={channel1Ref} 
-          id="1" 
-          onStreamReady={setStream1} 
+        <VideoChannel
+          ref={channel1Ref}
+          id="1"
+          onStreamReady={setStream1}
           onBpmDetected={setOriginalBpm1}
           audioContext={audioContextRef.current}
         />
@@ -370,10 +370,10 @@ export default function VideoMixProPage() {
               />
             )}
         </div>
-        <VideoChannel 
-          ref={channel2Ref} 
+        <VideoChannel
+          ref={channel2Ref}
           id="2"
-          onStreamReady={setStream2} 
+          onStreamReady={setStream2}
           onBpmDetected={setOriginalBpm2}
           audioContext={audioContextRef.current}
         />
