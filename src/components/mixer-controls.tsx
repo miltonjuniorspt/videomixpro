@@ -66,6 +66,19 @@ export const MixerControls: FC<MixerControlsProps> = ({
             </div>
              <div className="w-full flex justify-between items-center gap-4 pt-2">
                 <div className="flex items-center gap-4 w-[450px]">
+                    <Button 
+                        size="default" 
+                        variant="destructive"
+                        className={cn(
+                            "w-24 h-10 rounded-md",
+                            !isRecording && "bg-muted-foreground hover:bg-destructive/90"
+                        )}
+                        onClick={onRecToggle}
+                        disabled={isRendering}
+                        >
+                        {isRendering ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Radio className="mr-2 h-4 w-4" />}
+                        {isRendering ? '...' : 'REC'}
+                    </Button>
                      <Button variant="outline" onClick={onSyncBpm}><GitMerge className="mr-2 h-4 w-4"/> Sync</Button>
                      <div className="flex items-center gap-2">
                         <AutomatedMixingDialog />
@@ -106,19 +119,6 @@ export const MixerControls: FC<MixerControlsProps> = ({
                         textFxState={textFxState}
                         onTextFxChange={onTextFxChange}
                     />
-                    <Button 
-                        size="default" 
-                        variant="destructive"
-                        className={cn(
-                            "w-24 h-10 rounded-md",
-                            !isRecording && "bg-muted-foreground hover:bg-destructive/90"
-                        )}
-                        onClick={onRecToggle}
-                        disabled={isRendering}
-                        >
-                        {isRendering ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Radio className="mr-2 h-4 w-4" />}
-                        {isRendering ? '...' : 'REC'}
-                    </Button>
                  </div>
             </div>
         </div>
