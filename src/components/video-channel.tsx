@@ -57,7 +57,6 @@ function fileToDataUri(file: File): Promise<string> {
 
 export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle, VideoChannelProps>(({ id, className, onVideoLoad }, ref) => {
     const [videoFile, setVideoFile] = useState<File | null>(null);
-    const [videoUrl, setVideoUrl] = useState<string | null>(null);
     const [audioFile, setAudioFile] = useState<File | null>(null);
     const [pitch, setPitch] = useState(0);
     const [pitchRange, setPitchRange] = useState(16);
@@ -86,49 +85,46 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
 
     const setupAudioContext = () => {
         if (!videoRef.current) return;
-        if (audioContextRef.current) return;
-
-        const context = new (window.AudioContext || (window as any).webkitAudioContext)();
-        audioContextRef.current = context;
-
-        const source = context.createMediaElementSource(videoRef.current);
-        sourceNodeRef.current = source;
-        
-        // Setup a single stream destination to share across channels
-        const streamDestination = context.createMediaStreamDestination();
-        if(videoRef.current) {
-            videoRef.current.srcObject = streamDestination.stream;
+        if (audioContextRef.current) {
+            sourceNodeRef.current?.disconnect();
         }
 
-        const mainGainNode = context.createGain();
-        mainGainNodeRef.current = mainGainNode;
 
-        const crossfaderGainNode = context.createGain();
-        crossfaderGainNodeRef.current = crossfaderGainNode;
+        const context = audioContextRef.current || new (window.AudioContext || (window as any).webkitAudioContext)();
+        audioContextRef.current = context;
+
+        const source = sourceNodeRef.current || context.createMediaElementSource(videoRef.current);
+        if(!sourceNodeRef.current) sourceNodeRef.current = source;
         
-        const eqGainNode = context.createGain();
-        eqGainNodeRef.current = eqGainNode;
+        const mainGainNode = mainGainNodeRef.current || context.createGain();
+        if(!mainGainNodeRef.current) mainGainNodeRef.current = mainGainNode;
 
-        const lowShelf = context.createBiquadFilter();
+        const crossfaderGainNode = crossfaderGainNodeRef.current || context.createGain();
+        if(!crossfaderGainNodeRef.current) crossfaderGainNodeRef.current = crossfaderGainNode;
+        
+        const eqGainNode = eqGainNodeRef.current || context.createGain();
+        if(!eqGainNodeRef.current) eqGainNodeRef.current = eqGainNode;
+
+        const lowShelf = lowShelfNodeRef.current || context.createBiquadFilter();
         lowShelf.type = 'lowshelf';
         lowShelf.frequency.value = LOW_FREQ;
-        lowShelfNodeRef.current = lowShelf;
+        if(!lowShelfNodeRef.current) lowShelfNodeRef.current = lowShelf;
         
-        const midPeaking = context.createBiquadFilter();
+        const midPeaking = midPeakingNodeRef.current || context.createBiquadFilter();
         midPeaking.type = 'peaking';
         midPeaking.frequency.value = MID_FREQ;
         midPeaking.Q.value = 1;
-        midPeakingNodeRef.current = midPeaking;
+        if(!midPeakingNodeRef.current) midPeakingNodeRef.current = midPeaking;
 
-        const highShelf = context.createBiquadFilter();
+        const highShelf = highShelfNodeRef.current || context.createBiquadFilter();
         highShelf.type = 'highshelf';
         highShelf.frequency.value = HIGH_FREQ;
-        highShelfNodeRef.current = highShelf;
+        if(!highShelfNodeRef.current) highShelfNodeRef.current = highShelf;
 
-        const filterNode = context.createBiquadFilter();
+        const filterNode = filterNodeRef.current || context.createBiquadFilter();
         filterNode.type = "lowpass";
         filterNode.frequency.value = context.sampleRate / 2;
-        filterNodeRef.current = filterNode;
+        if(!filterNodeRef.current) filterNodeRef.current = filterNode;
 
         source
           .connect(mainGainNode)
@@ -245,9 +241,6 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
             setDisplayedBpm(null);
             handleBpmDetection(file);
             
-            if (!audioContextRef.current) {
-                setupAudioContext();
-            }
             if(audioContextRef.current?.state === 'suspended') {
                 audioContextRef.current.resume();
             }
@@ -344,13 +337,13 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
 
 
     useEffect(() => {
-        if (videoFile) {
+        if (videoFile && videoRef.current) {
             const url = URL.createObjectURL(videoFile);
-            setVideoUrl(url);
+            videoRef.current.src = url;
+            setupAudioContext();
 
             return () => {
                 URL.revokeObjectURL(url);
-                setVideoUrl(null);
             };
         }
     }, [videoFile]);
@@ -382,17 +375,18 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
             </CardHeader>
             <CardContent className="flex-1 flex flex-col gap-4">
                 <div className="aspect-video bg-muted rounded-md flex items-center justify-center p-2 text-center overflow-hidden">
-                    {videoUrl ? (
+                    {videoFile ? (
                         <video 
                             ref={videoRef}
-                            src={videoUrl}
                             crossOrigin="anonymous"
                             onPlay={() => setIsChannelPlaying(true)}
                             onPause={() => setIsChannelPlaying(false)}
                             onEnded={() => setIsChannelPlaying(false)}
                             onLoadedData={(e) => {
                               setDuration(e.currentTarget.duration);
-                              setupAudioContext();
+                              if (!audioContextRef.current) {
+                                  setupAudioContext();
+                              }
                             }}
                             onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
                             className="w-full h-full object-contain rounded-md"
@@ -511,3 +505,5 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
     );
 });
 VideoChannel.displayName = 'VideoChannel';
+
+    
