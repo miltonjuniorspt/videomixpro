@@ -245,10 +245,24 @@ export default function VideoMixProPage() {
 
 
   const handleSetSample = (padId: string) => {
-    // Determine active channel based on crossfader
-    const activeChannelId = crossfader < 50 ? '1' : '2';
+    const video1Loaded = !!channel1Ref.current?.getVideoFileName();
+    const video2Loaded = !!channel2Ref.current?.getVideoFileName();
+
+    let activeChannelId: '1' | '2' | null = null;
+
+    if (video1Loaded && !video2Loaded) {
+      activeChannelId = '1';
+    } else if (!video1Loaded && video2Loaded) {
+      activeChannelId = '2';
+    } else if (video1Loaded && video2Loaded) {
+      activeChannelId = crossfader < 50 ? '1' : '2';
+    } else {
+      toast({ variant: 'destructive', title: 'Nenhum vídeo carregado', description: 'Carregue um vídeo em um dos canais para criar um sample.' });
+      return;
+    }
+
     const channelRef = activeChannelId === '1' ? channel1Ref : channel2Ref;
-    
+
     const existingSample = samples[padId];
     if (existingSample) {
         handleClearSample(padId);
@@ -265,7 +279,7 @@ export default function VideoMixProPage() {
 
     setSamples(prev => ({
         ...prev,
-        [padId]: { channelId: activeChannelId, cueTime: currentTime, videoName: videoName }
+        [padId]: { channelId: activeChannelId as '1' | '2', cueTime: currentTime, videoName: videoName }
     }));
 
     toast({ title: 'Sample Definido!', description: `${padId} atribuído ao canal ${activeChannelId} em ${currentTime.toFixed(2)}s.`});
