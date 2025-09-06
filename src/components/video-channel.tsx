@@ -17,6 +17,7 @@ interface VideoChannelProps {
   className?: string;
   onStreamReady: (stream: MediaStream | null) => void;
   onBpmDetected: (bpm: number | null) => void;
+  audioContext: AudioContext | null;
 }
 
 type CuePoints = {
@@ -38,6 +39,7 @@ export interface VideoChannelHandle {
   setFilter: (value: number) => void;
   getOriginalBpm: () => number | null;
   setPitch: (pitch: number) => void;
+  getAudioOutputNode: () => AudioNode | null;
 }
 
 const LOW_FREQ = 250;
@@ -59,7 +61,7 @@ function fileToDataUri(file: File): Promise<string> {
     });
 }
 
-export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle, VideoChannelProps>(({ id, className, onStreamReady, onBpmDetected }, ref) => {
+export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle, VideoChannelProps>(({ id, className, onStreamReady, onBpmDetected, audioContext }, ref) => {
     const [videoFile, setVideoFile] = useState<File | null>(null);
     const [audioFile, setAudioFile] = useState<File | null>(null);
     const [pitch, setPitch] = useState(0);
@@ -77,7 +79,6 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
     const [isSlowingToZero, setIsSlowingToZero] = useState(false);
 
     // Web Audio API refs
-    const audioContextRef = useRef<AudioContext | null>(null);
     const sourceNodeRef = useRef<MediaElementAudioSourceNode | null>(null);
     const mainGainNodeRef = useRef<GainNode | null>(null);
     const crossfaderGainNodeRef = useRef<GainNode | null>(null);
@@ -86,50 +87,51 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
     const midPeakingNodeRef = useRef<BiquadFilterNode | null>(null);
     const highShelfNodeRef = useRef<BiquadFilterNode | null>(null);
     const filterNodeRef = useRef<BiquadFilterNode | null>(null);
+    const finalNodeRef = useRef<AudioNode | null>(null);
+
 
     const setupAudioContext = () => {
-        if (!videoRef.current) return;
-        if (audioContextRef.current) {
-            sourceNodeRef.current?.disconnect();
+        if (!videoRef.current || !audioContext) return;
+        
+        if (sourceNodeRef.current) {
+            sourceNodeRef.current.disconnect();
         }
 
-        const context = audioContextRef.current || new (window.AudioContext || (window as any).webkitAudioContext)();
-        if (context.state === 'suspended') {
-            context.resume();
+        if (audioContext.state === 'suspended') {
+            audioContext.resume();
         }
-        audioContextRef.current = context;
 
-        const source = sourceNodeRef.current || context.createMediaElementSource(videoRef.current);
+        const source = sourceNodeRef.current || audioContext.createMediaElementSource(videoRef.current);
         if(!sourceNodeRef.current) sourceNodeRef.current = source;
         
-        const mainGainNode = mainGainNodeRef.current || context.createGain();
+        const mainGainNode = mainGainNodeRef.current || audioContext.createGain();
         if(!mainGainNodeRef.current) mainGainNodeRef.current = mainGainNode;
 
-        const crossfaderGainNode = crossfaderGainNodeRef.current || context.createGain();
+        const crossfaderGainNode = crossfaderGainNodeRef.current || audioContext.createGain();
         if(!crossfaderGainNodeRef.current) crossfaderGainNodeRef.current = crossfaderGainNode;
         
-        const eqGainNode = eqGainNodeRef.current || context.createGain();
+        const eqGainNode = eqGainNodeRef.current || audioContext.createGain();
         if(!eqGainNodeRef.current) eqGainNodeRef.current = eqGainNode;
 
-        const lowShelf = lowShelfNodeRef.current || context.createBiquadFilter();
+        const lowShelf = lowShelfNodeRef.current || audioContext.createBiquadFilter();
         lowShelf.type = 'lowshelf';
         lowShelf.frequency.value = LOW_FREQ;
         if(!lowShelfNodeRef.current) lowShelfNodeRef.current = lowShelf;
         
-        const midPeaking = midPeakingNodeRef.current || context.createBiquadFilter();
+        const midPeaking = midPeakingNodeRef.current || audioContext.createBiquadFilter();
         midPeaking.type = 'peaking';
         midPeaking.frequency.value = MID_FREQ;
         midPeaking.Q.value = 1;
         if(!midPeakingNodeRef.current) midPeakingNodeRef.current = midPeaking;
 
-        const highShelf = highShelfNodeRef.current || context.createBiquadFilter();
+        const highShelf = highShelfNodeRef.current || audioContext.createBiquadFilter();
         highShelf.type = 'highshelf';
         highShelf.frequency.value = HIGH_FREQ;
         if(!highShelfNodeRef.current) highShelfNodeRef.current = highShelf;
 
-        const filterNode = filterNodeRef.current || context.createBiquadFilter();
+        const filterNode = filterNodeRef.current || audioContext.createBiquadFilter();
         filterNode.type = "lowpass";
-        filterNode.frequency.value = context.sampleRate / 2;
+        filterNode.frequency.value = audioContext.sampleRate / 2;
         if(!filterNodeRef.current) filterNodeRef.current = filterNode;
 
         source
@@ -140,7 +142,8 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
           .connect(midPeaking)
           .connect(highShelf)
           .connect(filterNode)
-          .connect(context.destination);
+        
+        finalNodeRef.current = filterNode;
     };
 
     useImperativeHandle(ref, () => ({
@@ -169,8 +172,8 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
         }
       },
       setFilter: (value: number) => {
-        if (filterNodeRef.current && audioContextRef.current) {
-          const maxFreq = audioContextRef.current.sampleRate / 2;
+        if (filterNodeRef.current && audioContext) {
+          const maxFreq = audioContext.sampleRate / 2;
           let freq;
           if (value === 0) {
             freq = maxFreq; // passthrough
@@ -204,6 +207,7 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
         setIsSlowingToZero(false);
         setPitch(newPitch);
       },
+      getAudioOutputNode: () => finalNodeRef.current,
     }));
 
 
@@ -285,8 +289,8 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
     
     const handlePlayPause = () => {
         if (videoRef.current) {
-             if (audioContextRef.current && audioContextRef.current.state === 'suspended') {
-                audioContextRef.current.resume();
+             if (audioContext && audioContext.state === 'suspended') {
+                audioContext.resume();
             }
             if (isChannelPlaying) {
                 videoRef.current.pause();
@@ -367,7 +371,7 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
                 onStreamReady(null);
             };
         }
-    }, [videoFile, onStreamReady]);
+    }, [videoFile, onStreamReady, audioContext]);
 
     const formatTime = (timeInSeconds: number) => {
         const minutes = Math.floor(timeInSeconds / 60);

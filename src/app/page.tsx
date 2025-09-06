@@ -50,6 +50,43 @@ export default function VideoMixProPage() {
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const recordedChunksRef = useRef<Blob[]>([]);
 
+  // Audio Context
+  const audioContextRef = useRef<AudioContext | null>(null);
+  const mediaStreamDestinationRef = useRef<MediaStreamAudioDestinationNode | null>(null);
+
+  useEffect(() => {
+    // Initialize the master AudioContext
+    audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
+    mediaStreamDestinationRef.current = audioContextRef.current.createMediaStreamDestination();
+  }, []);
+
+  // Connect channel outputs to the master destination
+  useEffect(() => {
+    if (!audioContextRef.current || !mediaStreamDestinationRef.current) return;
+
+    const ch1Output = channel1Ref.current?.getAudioOutputNode();
+    const ch2Output = channel2Ref.current?.getAudioOutputNode();
+    
+    // Disconnect any previous connections
+    ch1Output?.disconnect();
+    ch2Output?.disconnect();
+
+    if (ch1Output) {
+      ch1Output.connect(audioContextRef.current.destination); // Play through speakers
+      ch1Output.connect(mediaStreamDestinationRef.current); // Connect to recording destination
+    }
+    if (ch2Output) {
+      ch2Output.connect(audioContextRef.current.destination); // Play through speakers
+      ch2Output.connect(mediaStreamDestinationRef.current); // Connect to recording destination
+    }
+
+    return () => {
+      ch1Output?.disconnect();
+      ch2Output?.disconnect();
+    };
+  }, [stream1, stream2]); // Rerun when streams change
+
+
   useEffect(() => {
     if (originalBpm1 && originalBpm2) {
       const averageBpm = (originalBpm1 + originalBpm2) / 2;
@@ -119,11 +156,22 @@ export default function VideoMixProPage() {
   }, [isPlaying]);
 
   const startRecording = useCallback(() => {
-    if (!outputCanvasRef.current) return;
+    if (!outputCanvasRef.current || !mediaStreamDestinationRef.current) return;
 
-    const stream = outputCanvasRef.current.captureStream(30); // 30 FPS
-    mediaRecorderRef.current = new MediaRecorder(stream, {
-      mimeType: 'video/webm; codecs=vp9',
+    // Get video stream from canvas
+    const videoStream = outputCanvasRef.current.captureStream(30); // 30 FPS
+    
+    // Get audio stream from the destination node
+    const audioStream = mediaStreamDestinationRef.current.stream;
+
+    // Combine video and audio tracks
+    const combinedStream = new MediaStream([
+      ...videoStream.getVideoTracks(),
+      ...audioStream.getAudioTracks()
+    ]);
+
+    mediaRecorderRef.current = new MediaRecorder(combinedStream, {
+      mimeType: 'video/webm; codecs=vp9,opus',
     });
 
     mediaRecorderRef.current.ondataavailable = (event) => {
@@ -188,7 +236,13 @@ export default function VideoMixProPage() {
     <div className="flex flex-col h-screen bg-background text-foreground font-body antialiased">
       <Header />
       <main className="flex-1 grid grid-cols-1 md:grid-cols-3 gap-6 p-6 items-start overflow-y-auto">
-        <VideoChannel ref={channel1Ref} id="1" onStreamReady={setStream1} onBpmDetected={setOriginalBpm1} />
+        <VideoChannel 
+          ref={channel1Ref} 
+          id="1" 
+          onStreamReady={setStream1} 
+          onBpmDetected={setOriginalBpm1}
+          audioContext={audioContextRef.current}
+        />
         <div className="flex flex-col gap-4 items-center h-full">
             <div className="relative w-full">
               <MixOutput
@@ -220,7 +274,13 @@ export default function VideoMixProPage() {
                 setCue2={setCue2}
             />
         </div>
-        <VideoChannel ref={channel2Ref} id="2" onStreamReady={setStream2} onBpmDetected={setOriginalBpm2} />
+        <VideoChannel 
+          ref={channel2Ref} 
+          id="2" 
+          onStreamReady={setStream2} 
+          onBpmDetected={setOriginalBpm2}
+          audioContext={audioContextRef.current} 
+        />
       </main>
       <footer className="bg-card/70 border-t border-border backdrop-blur-sm">
         <div className="grid grid-cols-3 items-center p-4 max-w-7xl mx-auto">
