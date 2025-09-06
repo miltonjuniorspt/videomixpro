@@ -485,6 +485,32 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
                         <Button variant={cuePoints.voice !== null ? "default" : "outline"} size="sm" onClick={() => handleCuePointClick('voice')} onContextMenu={(e) => handleCuePointRightClick('voice', e)}>Voice</Button>
                         <Button variant={cuePoints.break !== null ? "default" : "outline"} size="sm" onClick={() => handleCuePointClick('break')} onContextMenu={(e) => handleCuePointRightClick('break', e)}>Break</Button>
                     </div>
+                    <div className="grid grid-cols-3 gap-2">
+                        <Button variant="outline" onClick={handlePlayPause}>
+                            {isChannelPlaying ? <Pause className="mr-2" /> : <Play className="mr-2" />}
+                            {isChannelPlaying ? 'Pause' : 'Play'}
+                        </Button>
+                        <Button variant="outline" onClick={handleStop}>
+                            <Square className="mr-2" /> Stop
+                        </Button>
+                        <Button variant="outline" onClick={handleRewind}>
+                            <Rewind className="mr-2" /> Start
+                        </Button>
+                    </div>
+
+                    <div 
+                        className="relative w-full h-2 bg-muted/50 rounded-full cursor-pointer overflow-hidden" 
+                        ref={waveformContainerRef} 
+                        onClick={handleWaveformClick}
+                    >
+                        <div className="absolute top-0 left-0 h-full bg-primary" style={{ width: `${(currentTime / duration) * 100}%` }}></div>
+                        {Object.values(cuePoints).map((cue, index) => 
+                            cue !== null && (
+                                <div key={index} className="absolute top-0 h-full w-0.5 bg-blue-400" style={{ left: `${(cue / duration) * 100}%` }}></div>
+                            )
+                        )}
+                    </div>
+                    
                     <div className="grid gap-2">
                          <div className="flex justify-between items-center gap-2">
                             <Label>Pitch Range</Label>
@@ -520,31 +546,7 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
                         </div>
                         <Slider value={[pitch]} onValueChange={v => { setIsSlowingToZero(false); setPitch(v[0]); }} max={pitchRange} min={-pitchRange} step={0.01} />
                     </div>
-                     <div className="grid grid-cols-3 gap-2">
-                        <Button variant="outline" onClick={handlePlayPause}>
-                            {isChannelPlaying ? <Pause className="mr-2" /> : <Play className="mr-2" />}
-                            {isChannelPlaying ? 'Pause' : 'Play'}
-                        </Button>
-                        <Button variant="outline" onClick={handleStop}>
-                            <Square className="mr-2" /> Stop
-                        </Button>
-                        <Button variant="outline" onClick={handleRewind}>
-                            <Rewind className="mr-2" /> Start
-                        </Button>
-                    </div>
 
-                    <div 
-                        className="relative w-full h-2 bg-muted/50 rounded-full cursor-pointer overflow-hidden" 
-                        ref={waveformContainerRef} 
-                        onClick={handleWaveformClick}
-                    >
-                        <div className="absolute top-0 left-0 h-full bg-primary" style={{ width: `${(currentTime / duration) * 100}%` }}></div>
-                        {Object.values(cuePoints).map((cue, index) => 
-                            cue !== null && (
-                                <div key={index} className="absolute top-0 h-full w-0.5 bg-blue-400" style={{ left: `${(cue / duration) * 100}%` }}></div>
-                            )
-                        )}
-                    </div>
                     <div className="flex justify-between items-center h-8">
                          <div className="text-xs font-mono bg-muted px-2 py-1 rounded-md">{formatTime(currentTime)} / {formatTime(duration)}</div>
                         {isDetectingBpm ? (
