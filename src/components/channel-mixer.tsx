@@ -73,16 +73,18 @@ const VUBar = ({ level }: { level: number; }) => {
     )
     
     return (
-      <div className="relative flex justify-center items-center h-48 gap-1.5">
+      <div className="relative flex justify-center items-center h-48 w-14">
         <Ruler side="left" />
-        <Slider
-          value={[value]}
-          onValueChange={(v) => onChange(v[0])}
-          orientation="vertical"
-          disabled={disabled}
-          className="w-2.5 h-full [&>span:first-child]:bg-transparent"
-          thumbClassName="h-6 w-8 rounded-none bg-neutral-900 border-t-4 border-neutral-100 shadow-md cursor-pointer block ring-offset-0 focus-visible:ring-1 focus-visible:ring-primary/50"
-        />
+        <div className="flex-1 h-full flex justify-center items-center">
+            <Slider
+              value={[value]}
+              onValueChange={(v) => onChange(v[0])}
+              orientation="vertical"
+              disabled={disabled}
+              className="w-2.5 h-full [&>span:first-child]:bg-transparent"
+              thumbClassName="h-6 w-8 rounded-none bg-neutral-900 border-t-4 border-neutral-100 shadow-md cursor-pointer block ring-offset-0 focus-visible:ring-1 focus-visible:ring-primary/50"
+            />
+        </div>
         <Ruler side="right" />
       </div>
     );
@@ -112,7 +114,9 @@ export function ChannelMixer({
                          <div className="flex items-center justify-center h-20">
                             <VUBar level={volume1} />
                          </div>
-                         <VolumeFader value={volume1} onChange={setVolume1} />
+                         <div className="py-2">
+                             <VolumeFader value={volume1} onChange={setVolume1} />
+                         </div>
                         <Button variant={cue1 ? "default" : "outline"} size="icon" onClick={() => setCue1(!cue1)} className="w-9 h-9 border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
                             <Headphones className="h-5 w-5"/>
                         </Button>
@@ -122,7 +126,9 @@ export function ChannelMixer({
                         <div className="flex items-center justify-center h-20">
                             <VUBar level={volume2} />
                         </div>
-                        <VolumeFader value={volume2} onChange={setVolume2} />
+                        <div className="py-2">
+                            <VolumeFader value={volume2} onChange={setVolume2} />
+                        </div>
                         <Button variant={cue2 ? "default" : "outline"} size="icon" onClick={() => setCue2(!cue2)} className="w-9 h-9 border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
                             <Headphones className="h-5 w-5"/>
                         </Button>
