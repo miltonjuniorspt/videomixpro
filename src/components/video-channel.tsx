@@ -52,7 +52,8 @@ export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
     const [duration, setDuration] = useState(0);
     const [currentTime, setCurrentTime] = useState(0);
     const waveformContainerRef = useRef<HTMLDivElement>(null);
-    const [bpm, setBpm] = useState<number | null>(null);
+    const [originalBpm, setOriginalBpm] = useState<number | null>(null);
+    const [displayedBpm, setDisplayedBpm] = useState<number | null>(null);
     const [isDetectingBpm, setIsDetectingBpm] = useState(false);
     const [isSlowingToZero, setIsSlowingToZero] = useState(false);
 
@@ -60,7 +61,10 @@ export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
         if (videoRef.current) {
             videoRef.current.playbackRate = 1 + (pitch / 100);
         }
-    }, [pitch]);
+        if (originalBpm) {
+            setDisplayedBpm(originalBpm * (1 + (pitch / 100)));
+        }
+    }, [pitch, originalBpm]);
 
     useEffect(() => {
         if (!isSlowingToZero || !videoRef.current) return;
@@ -96,7 +100,8 @@ export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
             setVideoFile(file);
             // Reset states for new video
             setCuePoints({ intro: null, beat: null, voice: null, break: null });
-            setBpm(null);
+            setOriginalBpm(null);
+            setDisplayedBpm(null);
             handleBpmDetection(file);
         }
     };
@@ -106,7 +111,8 @@ export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
         try {
             const videoDataUri = await fileToDataUri(file);
             const result = await detectBPM({ videoDataUri });
-            setBpm(result.bpm);
+            setOriginalBpm(result.bpm);
+            setDisplayedBpm(result.bpm);
         } catch (error) {
             console.error('BPM detection failed:', error);
             toast({
@@ -337,9 +343,9 @@ export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
                                 <Loader2 className="h-4 w-4 animate-spin" />
                                 <span>Analisando BPM...</span>
                             </div>
-                        ) : bpm !== null && (
+                        ) : displayedBpm !== null && (
                             <div className="text-center">
-                                <span className="text-2xl font-bold font-mono text-primary">{bpm.toFixed(2)}</span>
+                                <span className="text-2xl font-bold font-mono text-primary">{displayedBpm.toFixed(2)}</span>
                                 <p className="text-xs text-muted-foreground">BPM</p>
                             </div>
                         )}
