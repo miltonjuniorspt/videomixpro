@@ -44,6 +44,9 @@ export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
     const [isDetectingBeat, setIsDetectingBeat] = useState(false);
     const [firstBeatTime, setFirstBeatTime] = useState<number | null>(null);
     const [cuePoints, setCuePoints] = useState<CuePoints>({ intro: null, voice: null, break: null });
+    const [duration, setDuration] = useState(0);
+    const [currentTime, setCurrentTime] = useState(0);
+    const waveformContainerRef = useRef<HTMLDivElement>(null);
 
     const handleVideoFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files ? e.target.files[0] : null;
@@ -108,13 +111,11 @@ export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
         const cueTime = cuePoints[cue];
         if (cueTime !== null) {
             video.currentTime = cueTime;
-            video.play();
-            setIsChannelPlaying(true);
-        } else {
-            if (video.paused) {
-                 toast({ variant: "destructive", title: "Vídeo Pausado", description: "Dê play no vídeo para marcar um ponto." });
-                 return;
+            if (!isChannelPlaying) {
+                video.play();
+                setIsChannelPlaying(true);
             }
+        } else {
             const newTime = video.currentTime;
             setCuePoints(prev => ({ ...prev, [cue]: newTime }));
             toast({ title: `Ponto "${cue}" salvo em ${newTime.toFixed(2)}s.` });
@@ -134,8 +135,10 @@ export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
 
       if (firstBeatTime !== null) {
           video.currentTime = firstBeatTime;
-          video.play();
-          setIsChannelPlaying(true);
+          if (!isChannelPlaying) {
+            video.play();
+            setIsChannelPlaying(true);
+          }
           return;
       }
 
@@ -175,6 +178,21 @@ export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
         setIsDetectingBeat(false);
       }
     };
+    
+    const handleWaveformClick = (e: React.MouseEvent<HTMLDivElement>) => {
+        const video = videoRef.current;
+        const waveform = waveformContainerRef.current;
+        if (!video || !waveform) return;
+
+        const rect = waveform.getBoundingClientRect();
+        const clickX = e.clientX - rect.left;
+        const width = waveform.offsetWidth;
+        const percentage = clickX / width;
+        const newTime = duration * percentage;
+
+        video.currentTime = newTime;
+    };
+
 
     useEffect(() => {
         if (videoFile) {
@@ -188,11 +206,17 @@ export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
         }
     }, [videoFile]);
 
+    const formatTime = (timeInSeconds: number) => {
+        const minutes = Math.floor(timeInSeconds / 60);
+        const seconds = Math.floor(timeInSeconds % 60);
+        return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+    };
+
     return (
         <Card className={cn("flex flex-col shadow-lg", className)}>
             <CardHeader className="flex-row items-center justify-between">
                 <CardTitle>Clip {id}</CardTitle>
-                <div className="text-xs font-mono bg-muted px-2 py-1 rounded-md">00:00</div>
+                <div className="text-xs font-mono bg-muted px-2 py-1 rounded-md">{formatTime(currentTime)} / {formatTime(duration)}</div>
             </CardHeader>
             <CardContent className="flex-1 flex flex-col gap-4">
                 <div className="aspect-video bg-muted rounded-md flex items-center justify-center p-2 text-center overflow-hidden">
@@ -204,7 +228,11 @@ export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
                                 onPlay={() => setIsChannelPlaying(true)}
                                 onPause={() => setIsChannelPlaying(false)}
                                 onEnded={() => setIsChannelPlaying(false)}
-                                onLoadedData={(e) => generateThumbnail(e.currentTarget)}
+                                onLoadedData={(e) => {
+                                  generateThumbnail(e.currentTarget);
+                                  setDuration(e.currentTarget.duration);
+                                }}
+                                onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
                                 className={cn("w-full h-full object-contain rounded-md", !isChannelPlaying && "hidden")}
                             />
                              <canvas ref={canvasRef} className={cn("w-full h-full object-contain rounded-md", isChannelPlaying && "hidden")} width="640" height="360"></canvas>
@@ -264,6 +292,20 @@ export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
                         <Button variant="outline" onClick={handleRewind}>
                             <Rewind className="mr-2" /> Início
                         </Button>
+                    </div>
+
+                    <div className="relative w-full h-20 bg-muted/50 rounded-md cursor-pointer" ref={waveformContainerRef} onClick={handleWaveformClick}>
+                        <div className="absolute inset-0 bg-gradient-to-r from-primary/20 to-accent/20 rounded-md overflow-hidden">
+                            <div className="h-full w-full bg-repeat-x opacity-70" style={{ backgroundImage: "url(\"data:image/svg+xml,%3csvg width='100%25' height='100%25' xmlns='http://www.w3.org/2000/svg'%3e%3crect width='100%25' height='100%25' fill='none'/%3e%3cpath d='M0 40L5 40L10 20L15 60L20 30L25 50L30 25L35 55L40 35L45 45L50 40L55 40L60 20L65 60L70 30L75 50L80 25L85 55L90 35L95 45L100 40' stroke='hsl(var(--foreground))' stroke-width='1' stroke-linejoin='round' stroke-linecap='butt'/%3e%3c/svg%3e\")", backgroundSize: '100px 100%' }}></div>
+                        </div>
+                        <div className="absolute top-0 left-0 h-full bg-primary/70" style={{ width: `${(currentTime / duration) * 100}%` }}></div>
+                        <div className="absolute top-0 left-0 h-full w-0.5 bg-destructive" style={{ left: `${(currentTime / duration) * 100}%` }}></div>
+                        
+                        {[cuePoints.intro, firstBeatTime, cuePoints.voice, cuePoints.break].map((cue, index) => 
+                            cue !== null && (
+                                <div key={index} className="absolute top-0 h-full w-0.5 bg-blue-400" style={{ left: `${(cue / duration) * 100}%` }}></div>
+                            )
+                        )}
                     </div>
                 </div>
             </CardContent>
