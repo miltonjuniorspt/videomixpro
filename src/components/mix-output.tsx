@@ -96,7 +96,66 @@ export function MixOutput({ stream1, stream2, crossfader, transitionType, cinema
                     style1: { transform: `skewX(${glitchAmount}deg)`, opacity: 1 - progress },
                     style2: { opacity: progress }
                 };
-
+            case 'star-wipe':
+                return {
+                    style1: {},
+                    style2: { clipPath: `polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%)`, transform: `scale(${easedProgress * 2})` }
+                };
+            case 'diamond-wipe':
+                return {
+                    style1: {},
+                    style2: { clipPath: `polygon(50% 0, 100% 50%, 50% 100%, 0 50%)`, transform: `scale(${easedProgress * 2})` }
+                };
+            case 'circle-wipe':
+                 return {
+                    style1: {},
+                    style2: { clipPath: `circle(${easedProgress * 100}% at 50% 50%)` }
+                };
+            case 'clock-wipe':
+                 return {
+                    style1: {},
+                    style2: { clipPath: `path('M 50 50 L 50 0 A 50 50 0 ${progress > 0.5 ? 1 : 0} 1 ${50 + 50 * Math.sin(progress * 2 * Math.PI)} ${50 - 50 * Math.cos(progress * 2 * Math.PI)} Z')` }
+                };
+            case 'checkerboard':
+                return { // This is a simplified simulation
+                    style1: { opacity: 1 - progress },
+                    style2: { opacity: progress, clipPath: `polygon(0 0, 50% 0, 50% 50%, 100% 50%, 100% 100%, 50% 100%, 50% 50%, 0 50%)` }
+                };
+             case 'venetian-blinds':
+                 return {
+                    style1: {},
+                    style2: { clipPath: `inset(0 0 0 ${100 - (easedProgress * 100)}%)` }
+                 };
+            case 'bow-tie':
+                 return {
+                    style1: {},
+                    style2: { clipPath: `polygon(0 0, 100% 0, ${50 - easedProgress * 50}% 50%, 100% 100%, 0 100%, ${50 - (1-easedProgress) * 50}% 50%)` }
+                 };
+            case 'barn-doors':
+                return {
+                    style1: {},
+                    style2: { clipPath: `inset(0 ${50 - easedProgress * 50}% 0 ${50 - easedProgress * 50}%)` }
+                };
+             case 'pixelate':
+                 return {
+                     style1: { filter: `blur(${progress * 10}px)`, opacity: 1-progress },
+                     style2: { filter: `blur(${(1-progress) * 10}px)`, opacity: progress },
+                 };
+             case 'swirl':
+                 return {
+                     style1: { transform: `rotate(${progress * 360}deg) scale(${1-progress})`, opacity: 1-progress },
+                     style2: { transform: `rotate(${(1-progress) * -360}deg) scale(${progress})`, opacity: progress },
+                 };
+             case 'page-peel':
+                 return {
+                     style1: {},
+                     style2: { transformOrigin: '0 100%', transform: `perspective(1000px) rotateY(${progress * -90}deg)`},
+                 };
+             case 'cube-rotate':
+                  return {
+                     style1: { transformOrigin: 'right', transform: `perspective(1000px) rotateY(${progress * -90}deg)`, opacity: 1 - (progress > 0.5 ? 1 : 0) },
+                     style2: { transformOrigin: 'left', transform: `perspective(1000px) rotateY(${(1-progress) * 90}deg)`, opacity: progress },
+                 };
             case 'blend':
             case 'dissolve': // Dissolve is often a synonym for blend/cross-fade
             default:

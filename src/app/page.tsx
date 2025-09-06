@@ -16,7 +16,7 @@ export default function VideoMixProPage() {
   const [volume1, setVolume1] = useState(80);
   const [volume2, setVolume2] = useState(80);
   const [eq1, setEq1] = useState({ high: 0, mid: 0, low: 0 });
-  const [eq2, setEq2] = useState({ high: 0-100, mid: 0, low: 0 });
+  const [eq2, setEq2] = useState({ high: 0, mid: 0, low: 0 });
   const [gain1, setGain1] = useState(50);
   const [gain2, setGain2] = useState(50);
   const [cue1, setCue1] = useState(false);

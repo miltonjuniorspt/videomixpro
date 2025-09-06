@@ -4,13 +4,19 @@ import type { FC } from 'react';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
-import { GitMerge, Blend, RectangleHorizontal, Sparkles, ArrowRightLeft, ZoomIn, Focus, AppWindow, ChevronsRightLeft, FlipVertical, Moon, Signal } from 'lucide-react';
+import { GitMerge, Blend, RectangleHorizontal, Sparkles, ArrowRightLeft, ZoomIn, Focus, AppWindow, ChevronsRightLeft, FlipVertical, Moon, Signal, Star, Diamond, CircleDot, Clock, AppWindowMac, Rows, Move3d, Box, Pilcrow, RefreshCw, StickyNote } from 'lucide-react';
 import { AutomatedMixingDialog } from './automated-mixing-dialog';
 import { AutomatedBpmDialog } from './automated-bpm-dialog';
 import { Slider } from './ui/slider';
 import { Input } from './ui/input';
 
-export type VideoTransitionType = 'blend' | 'wipe' | 'dissolve' | 'slide' | 'zoom' | 'tiktok' | 'iris' | 'box' | 'push' | 'flip' | 'fade-to-black' | 'glitch';
+export type VideoTransitionType = 
+    'blend' | 'wipe' | 'dissolve' | 'slide' | 'zoom' | 'tiktok' | 
+    'iris' | 'box' | 'push' | 'flip' | 'fade-to-black' | 'glitch' |
+    'star-wipe' | 'diamond-wipe' | 'circle-wipe' | 'clock-wipe' | 'checkerboard' |
+    'venetian-blinds' | 'bow-tie' | 'barn-doors' | 'pixelate' | 'swirl' |
+    'page-peel' | 'cube-rotate';
+
 
 const TikTokIcon = () => (
     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -60,6 +66,18 @@ export const MixerControls: FC<MixerControlsProps> = ({
         { type: 'flip', icon: <FlipVertical />, label: 'Flip' },
         { type: 'fade-to-black', icon: <Moon />, label: 'Fade to Black' },
         { type: 'glitch', icon: <Signal />, label: 'Glitch' },
+        { type: 'star-wipe', icon: <Star />, label: 'Star Wipe' },
+        { type: 'diamond-wipe', icon: <Diamond />, label: 'Diamond Wipe' },
+        { type: 'circle-wipe', icon: <CircleDot />, label: 'Circle Wipe' },
+        { type: 'clock-wipe', icon: <Clock />, label: 'Clock Wipe' },
+        { type: 'checkerboard', icon: <AppWindowMac />, label: 'Checkerboard' },
+        { type: 'venetian-blinds', icon: <Rows />, label: 'Venetian Blinds' },
+        { type: 'bow-tie', icon: <Pilcrow />, label: 'Bow Tie' },
+        { type: 'barn-doors', icon: <Box />, label: 'Barn Doors' },
+        { type: 'pixelate', icon: <Signal />, label: 'Pixelate' },
+        { type: 'swirl', icon: <RefreshCw />, label: 'Swirl' },
+        { type: 'page-peel', icon: <StickyNote />, label: 'Page Peel' },
+        { type: 'cube-rotate', icon: <Move3d />, label: 'Cube Rotate' },
     ];
 
     return (
@@ -104,7 +122,7 @@ export const MixerControls: FC<MixerControlsProps> = ({
                 </div>
                 <div className="flex flex-col items-center gap-2">
                     <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">VIDEO FX</Label>
-                    <div className="grid grid-cols-6 gap-2">
+                    <div className="grid grid-cols-6 gap-1">
                         {videoFxButtons.map((fx) => (
                              <Button 
                                 key={fx.type}
@@ -112,6 +130,7 @@ export const MixerControls: FC<MixerControlsProps> = ({
                                 size="icon"
                                 onClick={() => onVideoTransitionChange(fx.type)}
                                 title={fx.label}
+                                className="w-9 h-9"
                             >
                                 {fx.icon}
                             </Button>
