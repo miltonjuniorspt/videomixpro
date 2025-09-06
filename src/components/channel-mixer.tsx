@@ -4,7 +4,6 @@ import { Slider } from "@/components/ui/slider";
 import { Label } from "@/components/ui/label";
 import { Card } from "./ui/card";
 import { Button } from "./ui/button";
-import { Headphones } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Knob } from "./knob";
 
@@ -97,18 +96,20 @@ export function ChannelMixer({
 }: ChannelMixerProps) {
     return (
         <Card className="w-full max-w-md p-4 bg-gradient-to-b from-neutral-800 to-neutral-900 backdrop-blur-sm shadow-2xl border border-black/50 rounded-xl">
-            <div className="grid grid-cols-[1fr_auto_1fr] items-start gap-4">
+            <div className="grid grid-cols-[1fr_auto_1fr] items-start justify-center gap-4">
                 {/* Channel 1 Controls */}
                 <div className="flex flex-col items-center gap-4">
-                    <Knob label="GAIN" value={gain1} onChange={setGain1} min={0} max={100} />
-                    <Knob label="HIGH" value={eq1.high} onChange={(v) => setEq1({...eq1, high: v})} />
-                    <Knob label="MID" value={eq1.mid} onChange={(v) => setEq1({...eq1, mid: v})} />
-                    <Knob label="LOW" value={eq1.low} onChange={(v) => setEq1({...eq1, low: v})} />
+                    <div className="flex flex-col items-center gap-4">
+                        <Knob label="GAIN" value={gain1} onChange={setGain1} min={0} max={100} />
+                        <Knob label="HIGH" value={eq1.high} onChange={(v) => setEq1({...eq1, high: v})} />
+                        <Knob label="MID" value={eq1.mid} onChange={(v) => setEq1({...eq1, mid: v})} />
+                        <Knob label="LOW" value={eq1.low} onChange={(v) => setEq1({...eq1, low: v})} />
+                    </div>
                     <VolumeFader value={volume1} onChange={setVolume1} />
                 </div>
                 
                 {/* Center Section */}
-                <div className="flex flex-col items-center justify-between h-full pt-10">
+                <div className="flex flex-col items-center justify-start gap-6 h-full pt-10">
                     <div className="flex items-start justify-center gap-2 border border-black/30 bg-black/20 p-2 rounded-md">
                        <div className="flex flex-col items-center gap-1">
                            <VUBar level={volume1} />
@@ -119,13 +120,13 @@ export function ChannelMixer({
                            <Label className="text-xs uppercase font-bold text-muted-foreground tracking-wider">R</Label>
                        </div>
                     </div>
-                    <div className="flex flex-col items-center gap-2 mt-auto pb-8">
+                    <div className="flex flex-col items-center gap-2">
                         <Label className="text-xs uppercase font-bold text-muted-foreground tracking-wider">CUE</Label>
                         <div className="flex items-center gap-1">
-                             <Button variant={cue1 ? "primary" : "outline"} size="icon" onClick={() => setCue1(!cue1)} className="w-8 h-8 border-neutral-700 bg-neutral-800 hover:bg-neutral-700 text-white rounded-r-none data-[variant=primary]:bg-primary">
+                             <Button variant={cue1 ? "primary" : "outline"} size="icon" onClick={() => setCue1(!cue1)} className="w-8 h-8 border-neutral-700 bg-neutral-800 hover:bg-neutral-700 text-white rounded-md data-[variant=primary]:bg-primary">
                                 <span className="font-bold text-xs">1</span>
                             </Button>
-                             <Button variant={cue2 ? "primary" : "outline"} size="icon" onClick={() => setCue2(!cue2)} className="w-8 h-8 border-neutral-700 bg-neutral-800 hover:bg-neutral-700 text-white rounded-l-none data-[variant=primary]:bg-primary">
+                             <Button variant={cue2 ? "primary" : "outline"} size="icon" onClick={() => setCue2(!cue2)} className="w-8 h-8 border-neutral-700 bg-neutral-800 hover:bg-neutral-700 text-white rounded-md data-[variant=primary]:bg-primary">
                                 <span className="font-bold text-xs">2</span>
                             </Button>
                         </div>
@@ -134,10 +135,12 @@ export function ChannelMixer({
 
                 {/* Channel 2 Controls */}
                 <div className="flex flex-col items-center gap-4">
-                    <Knob label="GAIN" value={gain2} onChange={setGain2} min={0} max={100} />
-                    <Knob label="HIGH" value={eq2.high} onChange={(v) => setEq2({...eq2, high: v})} />
-                    <Knob label="MID" value={eq2.mid} onChange={(v) => setEq2({...eq2, mid: v})} />
-                    <Knob label="LOW" value={eq2.low} onChange={(v) => setEq2({...eq2, low: v})} />
+                    <div className="flex flex-col items-center gap-4">
+                        <Knob label="GAIN" value={gain2} onChange={setGain2} min={0} max={100} />
+                        <Knob label="HIGH" value={eq2.high} onChange={(v) => setEq2({...eq2, high: v})} />
+                        <Knob label="MID" value={eq2.mid} onChange={(v) => setEq2({...eq2, mid: v})} />
+                        <Knob label="LOW" value={eq2.low} onChange={(v) => setEq2({...eq2, low: v})} />
+                    </div>
                     <VolumeFader value={volume2} onChange={setVolume2} />
                 </div>
             </div>
