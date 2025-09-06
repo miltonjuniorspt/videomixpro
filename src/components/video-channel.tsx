@@ -1,0 +1,79 @@
+'use client';
+
+import type { FC } from 'react';
+import { useState } from 'react';
+import { cn } from "@/lib/utils";
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Slider } from '@/components/ui/slider';
+import { UploadCloud, Music, Video, FileText } from 'lucide-react';
+
+interface VideoChannelProps {
+  id: string;
+  className?: string;
+}
+
+export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
+    const [videoFile, setVideoFile] = useState<File | null>(null);
+    const [audioFile, setAudioFile] = useState<File | null>(null);
+    const [pitch, setPitch] = useState(0);
+
+    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>, setter: (file: File | null) => void) => {
+        setter(e.target.files ? e.target.files[0] : null);
+    };
+
+    return (
+        <Card className={cn("flex flex-col shadow-lg", className)}>
+            <CardHeader className="flex-row items-center justify-between">
+                <CardTitle>Clip {id}</CardTitle>
+                <div className="text-xs font-mono bg-muted px-2 py-1 rounded-md">00:00</div>
+            </CardHeader>
+            <CardContent className="flex-1 flex flex-col gap-4">
+                <div className="aspect-video bg-muted rounded-md flex items-center justify-center p-2 text-center">
+                    {videoFile ? (
+                        <div className="text-sm text-foreground space-y-1">
+                            <FileText className="mx-auto w-8 h-8 text-primary"/>
+                            <p className="font-semibold break-all">{videoFile.name}</p>
+                        </div>
+                    ) : (
+                        <Video className="w-12 h-12 text-muted-foreground" />
+                    )}
+                </div>
+                <div className="space-y-4">
+                    <div className="grid grid-cols-2 gap-2">
+                        <Label htmlFor={`video-upload-${id}`} className="sr-only">Video Track</Label>
+                        <Button variant="outline" size="sm" asChild>
+                           <label htmlFor={`video-upload-${id}`} className="cursor-pointer">
+                            <Video className="mr-2 h-4 w-4" /> Load Video
+                           </label>
+                        </Button>
+                        <Input id={`video-upload-${id}`} type="file" accept="video/*" className="hidden" onChange={e => handleFileChange(e, setVideoFile)} />
+                        
+                        <Label htmlFor={`audio-upload-${id}`} className="sr-only">Audio Track</Label>
+                        <Button variant="outline" size="sm" asChild>
+                            <label htmlFor={`audio-upload-${id}`} className="cursor-pointer">
+                              <Music className="mr-2 h-4 w-4" /> Load Audio
+                            </label>
+                        </Button>
+                        <Input id={`audio-upload-${id}`} type="file" accept="audio/*" className="hidden" onChange={e => handleFileChange(e, setAudioFile)}/>
+                    </div>
+                     {audioFile && (
+                        <div className="text-xs text-muted-foreground flex items-center gap-2">
+                            <Music className="h-3 w-3 flex-shrink-0" />
+                            <span className="truncate">Loaded: {audioFile.name}</span>
+                        </div>
+                    )}
+                    <div className="grid gap-2">
+                        <div className="flex justify-between items-center">
+                            <Label>Pitch</Label>
+                            <span className="text-xs font-mono text-muted-foreground">{pitch > 0 ? '+' : ''}{pitch.toFixed(2)}%</span>
+                        </div>
+                        <Slider value={[pitch]} onValueChange={v => setPitch(v[0])} max={16} min={-16} step={0.01} />
+                    </div>
+                </div>
+            </CardContent>
+        </Card>
+    );
+};
