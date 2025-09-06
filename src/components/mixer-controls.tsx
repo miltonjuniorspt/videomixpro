@@ -10,7 +10,15 @@ import { AutomatedBpmDialog } from './automated-bpm-dialog';
 import { Slider } from './ui/slider';
 import { Input } from './ui/input';
 
-export type VideoTransitionType = 'blend' | 'wipe' | 'dissolve' | 'slide' | 'zoom';
+export type VideoTransitionType = 'blend' | 'wipe' | 'dissolve' | 'slide' | 'zoom' | 'tiktok';
+
+const TikTokIcon = () => (
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M21 7.5V12a3 3 0 0 1-3 3h-1.5a3 3 0 0 1-3-3V7.5a3 3 0 0 1 3-3H21Z" />
+      <path d="M12 15V7.5a3 3 0 0 1 3-3H18" />
+      <path d="M3 15V7.5a3 3 0 0 1 3-3h1.5a3 3 0 0 1 3 3V12a3 3 0 0           1-3 3H3Z" />
+    </svg>
+  );
 
 interface MixerControlsProps {
   bpm: number;
@@ -41,6 +49,7 @@ export const MixerControls: FC<MixerControlsProps> = ({
         { type: 'dissolve', icon: <Sparkles />, label: 'Dissolve' },
         { type: 'slide', icon: <ArrowRightLeft />, label: 'Slide' },
         { type: 'zoom', icon: <ZoomIn />, label: 'Zoom' },
+        { type: 'tiktok', icon: <TikTokIcon />, label: 'TikTok' },
     ];
 
     return (

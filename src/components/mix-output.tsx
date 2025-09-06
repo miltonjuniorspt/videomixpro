@@ -44,6 +44,11 @@ export function MixOutput({ stream1, stream2, crossfader, transitionType }: MixO
                     style1: {},
                     style2: { clipPath: `inset(0 ${100 * (1 - progress)}% 0 0)` }
                 };
+            case 'tiktok':
+                 return {
+                    style1: {},
+                    style2: { clipPath: `inset(0 0 ${100 * (1 - progress)}% 0)` }
+                };
             case 'slide':
                  return {
                     style1: { transform: `translateX(${-100 * progress}%)` },
