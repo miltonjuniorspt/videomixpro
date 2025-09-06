@@ -64,7 +64,7 @@ const VolumeFader = ({ value, onChange, disabled }: { value: number; onChange: (
           onValueChange={(v) => onChange(v[0])}
           orientation="vertical"
           disabled={disabled}
-          className="w-full h-full [&>span:first-child]:bg-transparent"
+          className="w-2.5 h-full [&>span:first-child]:bg-transparent"
           thumbClassName="h-6 w-8 rounded-none bg-neutral-900 border-t-4 border-neutral-100 shadow-md cursor-pointer block ring-offset-0 focus-visible:ring-1 focus-visible:ring-primary/50"
         />
       </div>
