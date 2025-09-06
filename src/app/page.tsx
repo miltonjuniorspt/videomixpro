@@ -7,7 +7,7 @@ import { MainControls } from '@/components/main-controls';
 import { MixerControls, type VideoTransitionType } from '@/components/mixer-controls';
 import { ChannelMixer } from '@/components/channel-mixer';
 import { MixOutput } from '@/components/mix-output';
-import { TextOverlay, type TextFxState } from '@/components/text-overlay';
+import type { TextFxState } from '@/components/text-overlay';
 
 export default function VideoMixProPage() {
   const [isPlaying, setIsPlaying] = useState(false);
@@ -124,8 +124,8 @@ export default function VideoMixProPage() {
                 crossfader={crossfader}
                 transitionType={videoTransition}
                 cinemaMode={cinemaMode}
+                textFxState={textFxState}
               />
-               <TextOverlay state={textFxState} />
             </div>
             <ChannelMixer
                 volume1={volume1}

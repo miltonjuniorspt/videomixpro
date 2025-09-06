@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import { Monitor } from 'lucide-react';
 import type { VideoTransitionType } from './mixer-controls';
 import { cn } from '@/lib/utils';
+import { TextOverlay, type TextFxState } from './text-overlay';
 
 interface MixOutputProps {
     stream1: MediaStream | null;
@@ -11,9 +12,10 @@ interface MixOutputProps {
     crossfader: number; // 0 (left) to 100 (right)
     transitionType: VideoTransitionType;
     cinemaMode: boolean;
+    textFxState: TextFxState;
 }
 
-export function MixOutput({ stream1, stream2, crossfader, transitionType, cinemaMode }: MixOutputProps) {
+export function MixOutput({ stream1, stream2, crossfader, transitionType, cinemaMode, textFxState }: MixOutputProps) {
     const output1Ref = useRef<HTMLVideoElement>(null);
     const output2Ref = useRef<HTMLVideoElement>(null);
     const ftbRef = useRef<HTMLDivElement>(null);
@@ -201,6 +203,7 @@ export function MixOutput({ stream1, stream2, crossfader, transitionType, cinema
             
             <div ref={ftbRef} className="absolute inset-0 bg-black transition-opacity" style={{...ftbStyle, opacity: ftbStyle?.opacity ?? 0}}></div>
 
+            <TextOverlay state={textFxState} />
 
             {cinemaMode && (
                 <>
