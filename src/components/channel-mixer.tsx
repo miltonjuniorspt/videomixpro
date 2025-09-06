@@ -29,7 +29,7 @@ interface ChannelMixerProps {
     setCue2: (val: boolean) => void;
 }
 
-const VUBar = ({ level, crossfaderPosition }: { level: number; crossfaderPosition: 'left' | 'right' }) => {
+const VUBar = ({ level }: { level: number; }) => {
     // This is a simplified VU meter logic. In a real app, you'd analyze the audio stream.
     // For now, we'll just use the volume level.
     const effectiveLevel = level;
@@ -65,7 +65,7 @@ const VolumeFader = ({ value, onChange, disabled }: { value: number; onChange: (
           orientation="vertical"
           disabled={disabled}
           className="w-full h-full [&>span:first-child]:bg-transparent"
-          thumbClassName="h-8 w-6 rounded-sm bg-gradient-to-b from-neutral-600 to-neutral-800 border-b border-neutral-900 shadow-md cursor-pointer block ring-offset-0 focus-visible:ring-1 focus-visible:ring-primary/50"
+          thumbClassName="h-6 w-8 rounded-sm bg-neutral-900 border-t-4 border-neutral-100 shadow-md cursor-pointer block ring-offset-0 focus-visible:ring-1 focus-visible:ring-primary/50"
         />
       </div>
     );
@@ -91,8 +91,8 @@ export function ChannelMixer({
                 {/* Center Section */}
                 <div className="flex flex-col items-center gap-2 pt-1 border-x border-black/30 px-3">
                      <div className="grid grid-cols-2 gap-2 h-20 items-center justify-center">
-                        <VUBar level={volume1} crossfaderPosition="left" />
-                        <VUBar level={volume2} crossfaderPosition="right" />
+                        <VUBar level={volume1} />
+                        <VUBar level={volume2} />
                      </div>
                     <div className="grid grid-cols-2 gap-2">
                         <div className="flex flex-col items-center gap-2">
