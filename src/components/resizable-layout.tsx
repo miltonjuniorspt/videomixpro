@@ -17,15 +17,12 @@ interface ResizableLayoutProps {
 export function ResizableLayout({ panels }: ResizableLayoutProps) {
   const [isMounted, setIsMounted] = useState(false);
 
-  const defaultLayout = panels.map((panel, index) => ({
-    i: panel.id,
-    x: index * 6,
-    y: 0,
-    w: 6,
-    h: 4,
-    minW: 4,
-    minH: 4,
-  }));
+  const defaultLayout = panels.map((panel, index) => {
+      if (panel.id === 'video-fx') {
+        return { i: 'video-fx', x: 0, y: 0, w: 4, h: 4, minW: 3, minH: 4 };
+      }
+      return { i: 'text-fx', x: 4, y: 0, w: 8, h: 4, minW: 4, minH: 4 };
+  });
 
   const getInitialLayout = () => {
     if (typeof window === 'undefined') {
@@ -40,12 +37,14 @@ export function ResizableLayout({ panels }: ResizableLayoutProps) {
     }
   };
   
-  const [layout, setLayout] = useState(defaultLayout);
+  const [layout, setLayout] = useState(getInitialLayout);
 
   useEffect(() => {
-    setLayout(getInitialLayout());
-    setIsMounted(true);
-  }, []); 
+    if (!isMounted) {
+        setLayout(getInitialLayout());
+        setIsMounted(true);
+    }
+  }, [isMounted]); 
 
   const handleLayoutChange = (newLayout: RGL.Layout[]) => {
     try {
