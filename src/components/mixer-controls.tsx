@@ -12,6 +12,8 @@ import { Input } from './ui/input';
 import type { TextFxState } from './text-overlay';
 import { TextFxControls } from './text-fx-controls';
 import { Card } from './ui/card';
+import { ResizableLayout } from './resizable-layout';
+import { ScrollArea } from './ui/scroll-area';
 
 export type VideoTransitionType = 
     'blend' | 'wipe' | 'dissolve' | 'slide' | 'zoom' | 'tiktok' | 
@@ -87,6 +89,46 @@ export const MixerControls: FC<MixerControlsProps> = ({
         { type: 'cube-rotate', icon: <Move3d />, label: 'Cube Rotate' },
     ];
 
+    const panels = [
+        {
+          id: 'video-fx',
+          content: (
+            <Card className="p-3 bg-card/50 h-full flex flex-col">
+              <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground px-1">VIDEO FX</Label>
+              <ScrollArea className="flex-grow mt-2">
+                <div className="grid grid-cols-6 gap-1 pr-4">
+                  {videoFxButtons.map((fx) => (
+                    <Button
+                      key={fx.type}
+                      variant={videoTransition === fx.type ? 'default' : 'outline'}
+                      size="icon"
+                      onClick={() => onVideoTransitionChange(fx.type)}
+                      title={fx.label}
+                      className="w-9 h-9"
+                    >
+                      {fx.icon}
+                    </Button>
+                  ))}
+                </div>
+              </ScrollArea>
+            </Card>
+          ),
+        },
+        {
+          id: 'text-fx',
+          content: (
+            <Card className="p-3 bg-card/50 h-full flex flex-col">
+              <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground px-1">TEXT FX</Label>
+              <ScrollArea className="flex-grow mt-2">
+                <div className="pr-4">
+                    <TextFxControls state={textFxState} onStateChange={onTextFxChange} />
+                </div>
+              </ScrollArea>
+            </Card>
+          ),
+        },
+      ];
+
     return (
         <div className="flex flex-col gap-4 w-full items-center">
             <div className="flex gap-6 items-center w-full">
@@ -125,29 +167,7 @@ export const MixerControls: FC<MixerControlsProps> = ({
                         thumbClassName="h-5 w-3 rounded-none bg-neutral-500 border-neutral-400"
                     />
                 </div>
-                <div className="grid grid-cols-2 gap-4">
-                    <Card className="p-3 bg-card/50">
-                        <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground px-1">VIDEO FX</Label>
-                        <div className="grid grid-cols-6 gap-1 mt-2">
-                            {videoFxButtons.map((fx) => (
-                                 <Button 
-                                    key={fx.type}
-                                    variant={videoTransition === fx.type ? 'default' : 'outline'} 
-                                    size="icon"
-                                    onClick={() => onVideoTransitionChange(fx.type)}
-                                    title={fx.label}
-                                    className="w-9 h-9"
-                                >
-                                    {fx.icon}
-                                </Button>
-                            ))}
-                        </div>
-                    </Card>
-                    <Card className="p-3 bg-card/50">
-                         <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground px-1">TEXT FX</Label>
-                         <TextFxControls state={textFxState} onStateChange={onTextFxChange} />
-                    </Card>
-                </div>
+                <ResizableLayout panels={panels} />
             </div>
         </div>
     );
