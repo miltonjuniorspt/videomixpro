@@ -4,11 +4,13 @@ import type { FC } from 'react';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
-import { GitMerge, Waves, Blend, RectangleHorizontal, Sparkles, ArrowRightLeft, ZoomIn } from 'lucide-react';
+import { GitMerge, Blend, RectangleHorizontal, Sparkles, ArrowRightLeft, ZoomIn } from 'lucide-react';
 import { AutomatedMixingDialog } from './automated-mixing-dialog';
 import { AutomatedBpmDialog } from './automated-bpm-dialog';
 import { Slider } from './ui/slider';
 import { Input } from './ui/input';
+
+export type VideoTransitionType = 'blend' | 'wipe' | 'dissolve' | 'slide' | 'zoom';
 
 interface MixerControlsProps {
   bpm: number;
@@ -18,6 +20,8 @@ interface MixerControlsProps {
   crossfader: number;
   onCrossfaderChange: (value: number) => void;
   onSyncBpm: () => void;
+  videoTransition: VideoTransitionType;
+  onVideoTransitionChange: (type: VideoTransitionType) => void;
 }
 
 export const MixerControls: FC<MixerControlsProps> = ({ 
@@ -28,7 +32,17 @@ export const MixerControls: FC<MixerControlsProps> = ({
     crossfader, 
     onCrossfaderChange,
     onSyncBpm,
+    videoTransition,
+    onVideoTransitionChange,
 }) => {
+    const videoFxButtons: { type: VideoTransitionType; icon: React.ReactNode; label: string }[] = [
+        { type: 'blend', icon: <Blend />, label: 'Blend' },
+        { type: 'wipe', icon: <RectangleHorizontal />, label: 'Wipe' },
+        { type: 'dissolve', icon: <Sparkles />, label: 'Dissolve' },
+        { type: 'slide', icon: <ArrowRightLeft />, label: 'Slide' },
+        { type: 'zoom', icon: <ZoomIn />, label: 'Zoom' },
+    ];
+
     return (
         <div className="flex flex-col gap-4 w-full max-w-xl items-center">
             <div className="flex gap-6 items-center">
@@ -66,11 +80,17 @@ export const MixerControls: FC<MixerControlsProps> = ({
                 <div className="flex flex-col items-center gap-2">
                     <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">VIDEO FX</Label>
                     <div className="flex items-center gap-2">
-                        <Button variant="outline" size="icon"><Blend /></Button>
-                        <Button variant="outline" size="icon"><RectangleHorizontal /></Button>
-                        <Button variant="outline" size="icon"><Sparkles /></Button>
-                        <Button variant="outline" size="icon"><ArrowRightLeft /></Button>
-                        <Button variant="outline" size="icon"><ZoomIn /></Button>
+                        {videoFxButtons.map((fx) => (
+                             <Button 
+                                key={fx.type}
+                                variant={videoTransition === fx.type ? 'default' : 'outline'} 
+                                size="icon"
+                                onClick={() => onVideoTransitionChange(fx.type)}
+                                title={fx.label}
+                            >
+                                {fx.icon}
+                            </Button>
+                        ))}
                     </div>
                 </div>
             </div>

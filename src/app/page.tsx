@@ -4,7 +4,7 @@ import { useState, useRef, useEffect } from 'react';
 import { Header } from '@/components/layout/header';
 import { VideoChannel, type VideoChannelHandle } from '@/components/video-channel';
 import { MainControls } from '@/components/main-controls';
-import { MixerControls } from '@/components/mixer-controls';
+import { MixerControls, type VideoTransitionType } from '@/components/mixer-controls';
 import { ChannelMixer } from '@/components/channel-mixer';
 import { MixOutput } from '@/components/mix-output';
 
@@ -21,6 +21,7 @@ export default function VideoMixProPage() {
   const [gain2, setGain2] = useState(50);
   const [cue1, setCue1] = useState(false);
   const [cue2, setCue2] = useState(false);
+  const [videoTransition, setVideoTransition] = useState<VideoTransitionType>('blend');
   
   const [stream1, setStream1] = useState<MediaStream | null>(null);
   const [stream2, setStream2] = useState<MediaStream | null>(null);
@@ -109,6 +110,7 @@ export default function VideoMixProPage() {
               stream1={stream1}
               stream2={stream2}
               crossfader={crossfader}
+              transitionType={videoTransition}
             />
             <ChannelMixer
                 volume1={volume1}
@@ -145,6 +147,8 @@ export default function VideoMixProPage() {
                     crossfader={crossfader}
                     onCrossfaderChange={setCrossfader}
                     onSyncBpm={handleSyncBpm}
+                    videoTransition={videoTransition}
+                    onVideoTransitionChange={setVideoTransition}
                 />
             </div>
             <div className="flex justify-end">

@@ -2,14 +2,17 @@
 
 import { useEffect, useRef } from 'react';
 import { Monitor } from 'lucide-react';
+import type { VideoTransitionType } from './mixer-controls';
+import { cn } from '@/lib/utils';
 
 interface MixOutputProps {
     stream1: MediaStream | null;
     stream2: MediaStream | null;
     crossfader: number; // 0 (left) to 100 (right)
+    transitionType: VideoTransitionType;
 }
 
-export function MixOutput({ stream1, stream2, crossfader }: MixOutputProps) {
+export function MixOutput({ stream1, stream2, crossfader, transitionType }: MixOutputProps) {
     const output1Ref = useRef<HTMLVideoElement>(null);
     const output2Ref = useRef<HTMLVideoElement>(null);
 
@@ -29,11 +32,40 @@ export function MixOutput({ stream1, stream2, crossfader }: MixOutputProps) {
         }
     }, [stream2]);
 
-    const opacity1 = crossfader <= 50 ? 1 : 1 - (crossfader - 50) / 50;
-    const opacity2 = crossfader >= 50 ? 1 : crossfader / 50;
-
     const hasVideo1 = !!stream1;
     const hasVideo2 = !!stream2;
+
+    const getTransitionStyles = () => {
+        const progress = crossfader / 100; // 0 to 1
+        
+        switch (transitionType) {
+            case 'wipe':
+                return {
+                    style1: {},
+                    style2: { clipPath: `inset(0 ${100 * (1 - progress)}% 0 0)` }
+                };
+            case 'slide':
+                 return {
+                    style1: { transform: `translateX(${-100 * progress}%)` },
+                    style2: { transform: `translateX(${100 * (1 - progress)}%)` }
+                };
+            case 'zoom':
+                 return {
+                    style1: { transform: `scale(${1 - progress * 0.5})`, opacity: 1 - progress },
+                    style2: { transform: `scale(${0.5 + progress * 0.5})`, opacity: progress }
+                };
+            case 'blend':
+            default:
+                const opacity1 = crossfader <= 50 ? 1 : 1 - (crossfader - 50) / 50;
+                const opacity2 = crossfader >= 50 ? 1 : crossfader / 50;
+                return {
+                    style1: { opacity: opacity1 },
+                    style2: { opacity: opacity2 }
+                };
+        }
+    }
+
+    const { style1, style2 } = getTransitionStyles();
 
     return (
         <div className="relative w-full aspect-video bg-card rounded-xl shadow-lg flex items-center justify-center text-muted-foreground border-2 border-primary/50 ring-4 ring-primary/20 overflow-hidden">
@@ -47,8 +79,8 @@ export function MixOutput({ stream1, stream2, crossfader }: MixOutputProps) {
             {hasVideo1 && (
                 <video
                     ref={output1Ref}
-                    className="absolute top-0 left-0 w-full h-full object-contain transition-opacity duration-100"
-                    style={{ opacity: opacity1 }}
+                    className={cn("absolute top-0 left-0 w-full h-full object-contain", transitionType !== 'blend' && 'transition-all duration-200')}
+                    style={style1}
                     playsInline
                     muted
                 />
@@ -57,8 +89,8 @@ export function MixOutput({ stream1, stream2, crossfader }: MixOutputProps) {
             {hasVideo2 && (
                  <video
                     ref={output2Ref}
-                    className="absolute top-0 left-0 w-full h-full object-contain transition-opacity duration-100"
-                    style={{ opacity: opacity2 }}
+                    className={cn("absolute top-0 left-0 w-full h-full object-contain", transitionType !== 'blend' && 'transition-all duration-200')}
+                    style={style2}
                     playsInline
                     muted
                 />
