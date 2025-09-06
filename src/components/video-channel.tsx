@@ -8,9 +8,10 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
-import { Music, Video, Play, Pause, Square, Rewind, Loader2, RotateCcw, Timer } from 'lucide-react';
+import { Music, Video, Play, Pause, Square, Rewind, Loader2, RotateCcw, Timer, SlidersHorizontal } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { detectBPM } from '@/ai/flows/detect-bpm';
+import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 
 interface VideoChannelProps {
   id: string;
@@ -82,6 +83,11 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
     const [displayedBpm, setDisplayedBpm] = useState<number | null>(null);
     const [isDetectingBpm, setIsDetectingBpm] = useState(false);
     const [isSlowingToZero, setIsSlowingToZero] = useState(false);
+
+    // Video FX State
+    const [brightness, setBrightness] = useState(100);
+    const [contrast, setContrast] = useState(100);
+    const [saturation, setSaturation] = useState(100);
 
     // Web Audio API refs
     const sourceNodeRef = useRef<MediaElementAudioSourceNode | null>(null);
@@ -340,14 +346,14 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
         } else {
             const newTime = video.currentTime;
             setCuePoints(prev => ({ ...prev, [cue]: newTime }));
-            toast({ title: `Cue point set at ${newTime.toFixed(2)}s.` });
+            toast({ title: `Cue point set for ${cue} at ${newTime.toFixed(2)}s.` });
         }
     };
 
     const handleCuePointRightClick = (cue: keyof CuePoints, e: React.MouseEvent<HTMLButtonElement>) => {
         e.preventDefault();
         setCuePoints(prev => ({ ...prev, [cue]: null }));
-        toast({ title: `Cue point cleared.` });
+        toast({ title: `Cue point for ${cue} cleared.` });
     };
 
     const handleWaveformClick = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -405,11 +411,74 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
             setIsSlowingToZero(true);
         }
     }
+    
+    const resetVideoFx = () => {
+        setBrightness(100);
+        setContrast(100);
+        setSaturation(100);
+    };
 
     return (
         <Card className={cn("flex flex-col shadow-lg", className)}>
             <CardHeader className="flex-row items-center justify-between p-4">
-                <CardTitle>Channel {id}</CardTitle>
+                <div className='flex items-center gap-2'>
+                    <CardTitle>Channel {id}</CardTitle>
+                     <Popover>
+                        <PopoverTrigger asChild>
+                            <Button variant="ghost" size="icon" className='h-7 w-7'>
+                                <SlidersHorizontal className="h-4 w-4" />
+                            </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-64">
+                            <div className="grid gap-4">
+                                <div className="space-y-2">
+                                    <h4 className="font-medium leading-none">Video FX</h4>
+                                    <p className="text-sm text-muted-foreground">
+                                        Adjust image settings for this channel.
+                                    </p>
+                                </div>
+                                <div className="grid gap-2">
+                                    <div className="grid grid-cols-3 items-center gap-4">
+                                        <Label htmlFor={`brightness-${id}`}>Brightness</Label>
+                                        <Slider
+                                            id={`brightness-${id}`}
+                                            value={[brightness]}
+                                            onValueChange={(v) => setBrightness(v[0])}
+                                            max={200}
+                                            step={1}
+                                            className="col-span-2"
+                                        />
+                                    </div>
+                                    <div className="grid grid-cols-3 items-center gap-4">
+                                        <Label htmlFor={`contrast-${id}`}>Contrast</Label>
+                                        <Slider
+                                            id={`contrast-${id}`}
+                                            value={[contrast]}
+                                            onValueChange={(v) => setContrast(v[0])}
+                                            max={200}
+                                            step={1}
+                                            className="col-span-2"
+                                        />
+                                    </div>
+                                    <div className="grid grid-cols-3 items-center gap-4">
+                                        <Label htmlFor={`saturation-${id}`}>Saturation</Label>
+                                        <Slider
+                                            id={`saturation-${id}`}
+                                            value={[saturation]}
+                                            onValueChange={(v) => setSaturation(v[0])}
+                                            max={200}
+                                            step={1}
+                                            className="col-span-2"
+                                        />
+                                    </div>
+                                    <Button variant="outline" size="sm" onClick={resetVideoFx} className='mt-2'>
+                                        Reset
+                                    </Button>
+                                </div>
+                            </div>
+                        </PopoverContent>
+                    </Popover>
+                </div>
                 <div className="flex items-center gap-2">
                     <div className="text-xs font-mono bg-muted px-2 py-1 rounded-md">{formatTime(currentTime)} / {formatTime(duration)}</div>
                 </div>
@@ -428,6 +497,9 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
                             }}
                             onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
                             className="w-full h-full object-contain rounded-md"
+                            style={{
+                                filter: `brightness(${brightness}%) contrast(${contrast}%) saturate(${saturation}%)`
+                            }}
                         />
                     ) : (
                         <Video className="w-12 h-12 text-muted-foreground" />
@@ -543,3 +615,5 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
     );
 });
 VideoChannel.displayName = 'VideoChannel';
+
+    
