@@ -15,6 +15,7 @@ import { detectBPM } from '@/ai/flows/detect-bpm';
 interface VideoChannelProps {
   id: string;
   className?: string;
+  onVideoLoad?: () => void;
 }
 
 type CuePoints = {
@@ -54,7 +55,7 @@ function fileToDataUri(file: File): Promise<string> {
     });
 }
 
-export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle, VideoChannelProps>(({ id, className }, ref) => {
+export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle, VideoChannelProps>(({ id, className, onVideoLoad }, ref) => {
     const [videoFile, setVideoFile] = useState<File | null>(null);
     const [videoUrl, setVideoUrl] = useState<string | null>(null);
     const [audioFile, setAudioFile] = useState<File | null>(null);
@@ -237,6 +238,7 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
             setOriginalBpm(null);
             setDisplayedBpm(null);
             handleBpmDetection(file);
+            onVideoLoad?.();
 
             if (!audioContextRef.current) {
                 setupAudioContext();

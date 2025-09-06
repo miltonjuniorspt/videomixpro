@@ -23,6 +23,7 @@ export default function VideoMixProPage() {
   const [filter2, setFilter2] = useState(0);
   const [cue1, setCue1] = useState(false);
   const [cue2, setCue2] = useState(false);
+  const [_, setForceRender] = useState(0);
 
   const channel1Ref = useRef<VideoChannelHandle>(null);
   const channel2Ref = useRef<VideoChannelHandle>(null);
@@ -66,14 +67,18 @@ export default function VideoMixProPage() {
     channel2Ref.current?.setCrossfaderVolume(ch2Vol);
   }, [crossfader]);
 
+  useEffect(() => {
+    setForceRender(c => c + 1);
+  }, [channel1Ref.current, channel2Ref.current]);
 
   return (
     <div className="flex flex-col h-screen bg-background text-foreground font-body antialiased">
       <Header />
       <main className="flex-1 grid grid-cols-1 md:grid-cols-3 gap-6 p-6 items-start overflow-y-auto">
-        <VideoChannel ref={channel1Ref} id="1" />
+        <VideoChannel ref={channel1Ref} id="1" onVideoLoad={() => setForceRender(c => c + 1)} />
         <div className="flex flex-col gap-4 items-center h-full">
             <MixOutput
+              key={`${channel1Ref.current?.videoRef?.current?.src}-${channel2Ref.current?.videoRef?.current?.src}`}
               video1Ref={channel1Ref.current?.videoRef}
               video2Ref={channel2Ref.current?.videoRef}
               crossfader={crossfader}
@@ -103,7 +108,7 @@ export default function VideoMixProPage() {
                 setCrossfader={setCrossfader}
             />
         </div>
-        <VideoChannel ref={channel2Ref} id="2" />
+        <VideoChannel ref={channel2Ref} id="2" onVideoLoad={() => setForceRender(c => c + 1)} />
       </main>
       <footer className="bg-card/70 border-t border-border backdrop-blur-sm">
         <div className="p-4 space-y-4">
