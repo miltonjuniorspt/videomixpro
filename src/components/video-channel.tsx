@@ -1,7 +1,7 @@
 'use client';
 
 import type { FC } from 'react';
-import { useState, useEffect, useRef, forwardRef, useImperativeHandle, RefObject } from 'react';
+import { useState, useEffect, useRef, forwardRef, useImperativeHandle } from 'react';
 import { cn } from "@/lib/utils";
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -15,7 +15,7 @@ import { detectBPM } from '@/ai/flows/detect-bpm';
 interface VideoChannelProps {
   id: string;
   className?: string;
-  onVideoLoad?: () => void;
+  onStreamReady: (stream: MediaStream | null) => void;
 }
 
 type CuePoints = {
@@ -28,7 +28,8 @@ type CuePoints = {
 type EqState = { high: number; mid: number; low: number; };
 
 export interface VideoChannelHandle {
-  videoRef: RefObject<HTMLVideoElement>;
+  play: () => void;
+  pause: () => void;
   setVolume: (volume: number) => void;
   setCrossfaderVolume: (volume: number) => void;
   setEq: (eq: EqState) => void;
@@ -55,7 +56,7 @@ function fileToDataUri(file: File): Promise<string> {
     });
 }
 
-export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle, VideoChannelProps>(({ id, className, onVideoLoad }, ref) => {
+export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle, VideoChannelProps>(({ id, className, onStreamReady }, ref) => {
     const [videoFile, setVideoFile] = useState<File | null>(null);
     const [audioFile, setAudioFile] = useState<File | null>(null);
     const [pitch, setPitch] = useState(0);
@@ -89,8 +90,10 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
             sourceNodeRef.current?.disconnect();
         }
 
-
         const context = audioContextRef.current || new (window.AudioContext || (window as any).webkitAudioContext)();
+        if (context.state === 'suspended') {
+            context.resume();
+        }
         audioContextRef.current = context;
 
         const source = sourceNodeRef.current || context.createMediaElementSource(videoRef.current);
@@ -138,7 +141,8 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
     };
 
     useImperativeHandle(ref, () => ({
-      videoRef,
+      play: () => videoRef.current?.play(),
+      pause: () => videoRef.current?.pause(),
       setVolume: (volume: number) => {
           if (mainGainNodeRef.current) {
             mainGainNodeRef.current.gain.value = volume / 100;
@@ -240,11 +244,7 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
             setOriginalBpm(null);
             setDisplayedBpm(null);
             handleBpmDetection(file);
-            
-            if(audioContextRef.current?.state === 'suspended') {
-                audioContextRef.current.resume();
-            }
-            onVideoLoad?.();
+            onStreamReady(null);
         }
     };
 
@@ -340,13 +340,23 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
         if (videoFile && videoRef.current) {
             const url = URL.createObjectURL(videoFile);
             videoRef.current.src = url;
-            setupAudioContext();
+
+            const videoElement = videoRef.current;
+
+            const handleCanPlay = () => {
+                setupAudioContext();
+                const stream = (videoElement as any).captureStream() as MediaStream;
+                onStreamReady(stream);
+            }
+            videoElement.addEventListener('canplay', handleCanPlay)
 
             return () => {
                 URL.revokeObjectURL(url);
+                videoElement.removeEventListener('canplay', handleCanPlay);
+                onStreamReady(null);
             };
         }
-    }, [videoFile]);
+    }, [videoFile, onStreamReady]);
 
     const formatTime = (timeInSeconds: number) => {
         const minutes = Math.floor(timeInSeconds / 60);
@@ -384,9 +394,6 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
                             onEnded={() => setIsChannelPlaying(false)}
                             onLoadedData={(e) => {
                               setDuration(e.currentTarget.duration);
-                              if (!audioContextRef.current) {
-                                  setupAudioContext();
-                              }
                             }}
                             onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
                             className="w-full h-full object-contain rounded-md"
@@ -505,5 +512,3 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
     );
 });
 VideoChannel.displayName = 'VideoChannel';
-
-    

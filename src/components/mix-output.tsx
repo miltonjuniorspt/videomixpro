@@ -1,41 +1,39 @@
 'use client';
 
-import { useEffect, useRef, RefObject } from 'react';
+import { useEffect, useRef } from 'react';
 import { Monitor } from 'lucide-react';
 
 interface MixOutputProps {
-    video1Ref?: RefObject<HTMLVideoElement>;
-    video2Ref?: RefObject<HTMLVideoElement>;
+    stream1: MediaStream | null;
+    stream2: MediaStream | null;
     crossfader: number; // 0 (left) to 100 (right)
 }
 
-export function MixOutput({ video1Ref, video2Ref, crossfader }: MixOutputProps) {
+export function MixOutput({ stream1, stream2, crossfader }: MixOutputProps) {
     const output1Ref = useRef<HTMLVideoElement>(null);
     const output2Ref = useRef<HTMLVideoElement>(null);
 
     useEffect(() => {
-        const video1 = video1Ref?.current;
         const output1 = output1Ref.current;
-        if (video1 && output1 && video1.srcObject) {
-            output1.srcObject = video1.srcObject;
+        if (output1 && stream1) {
+            output1.srcObject = stream1;
             output1.play().catch(e => console.error("Error playing mix output 1:", e));
         }
-    }, [video1Ref]);
+    }, [stream1]);
 
     useEffect(() => {
-        const video2 = video2Ref?.current;
         const output2 = output2Ref.current;
-        if (video2 && output2 && video2.srcObject) {
-            output2.srcObject = video2.srcObject;
+        if (output2 && stream2) {
+            output2.srcObject = stream2;
             output2.play().catch(e => console.error("Error playing mix output 2:", e));
         }
-    }, [video2Ref]);
+    }, [stream2]);
 
-    const opacity1 = crossfader > 50 ? 1 - (crossfader - 50) / 50 : 1;
-    const opacity2 = crossfader < 50 ? crossfader / 50 : 1;
+    const opacity1 = crossfader <= 50 ? 1 : 1 - (crossfader - 50) / 50;
+    const opacity2 = crossfader >= 50 ? 1 : crossfader / 50;
 
-    const hasVideo1 = !!video1Ref?.current?.srcObject;
-    const hasVideo2 = !!video2Ref?.current?.srcObject;
+    const hasVideo1 = !!stream1;
+    const hasVideo2 = !!stream2;
 
     return (
         <div className="relative w-full aspect-video bg-card rounded-xl shadow-lg flex items-center justify-center text-muted-foreground border-2 border-primary/50 ring-4 ring-primary/20 overflow-hidden">

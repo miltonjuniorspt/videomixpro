@@ -23,7 +23,9 @@ export default function VideoMixProPage() {
   const [filter2, setFilter2] = useState(0);
   const [cue1, setCue1] = useState(false);
   const [cue2, setCue2] = useState(false);
-  const [forceRender, setForceRender] = useState(0);
+  
+  const [stream1, setStream1] = useState<MediaStream | null>(null);
+  const [stream2, setStream2] = useState<MediaStream | null>(null);
 
   const channel1Ref = useRef<VideoChannelHandle>(null);
   const channel2Ref = useRef<VideoChannelHandle>(null);
@@ -69,11 +71,11 @@ export default function VideoMixProPage() {
 
   useEffect(() => {
     if (isPlaying) {
-      channel1Ref.current?.videoRef.current?.play();
-      channel2Ref.current?.videoRef.current?.play();
+      channel1Ref.current?.play();
+      channel2Ref.current?.play();
     } else {
-      channel1Ref.current?.videoRef.current?.pause();
-      channel2Ref.current?.videoRef.current?.pause();
+      channel1Ref.current?.pause();
+      channel2Ref.current?.pause();
     }
   }, [isPlaying]);
 
@@ -81,12 +83,11 @@ export default function VideoMixProPage() {
     <div className="flex flex-col h-screen bg-background text-foreground font-body antialiased">
       <Header />
       <main className="flex-1 grid grid-cols-1 md:grid-cols-3 gap-6 p-6 items-start overflow-y-auto">
-        <VideoChannel ref={channel1Ref} id="1" onVideoLoad={() => setForceRender(c => c + 1)} />
+        <VideoChannel ref={channel1Ref} id="1" onStreamReady={setStream1} />
         <div className="flex flex-col gap-4 items-center h-full">
             <MixOutput
-              key={forceRender}
-              video1Ref={channel1Ref.current?.videoRef}
-              video2Ref={channel2Ref.current?.videoRef}
+              stream1={stream1}
+              stream2={stream2}
               crossfader={crossfader}
             />
             <ChannelMixer
@@ -114,7 +115,7 @@ export default function VideoMixProPage() {
                 setCrossfader={setCrossfader}
             />
         </div>
-        <VideoChannel ref={channel2Ref} id="2" onVideoLoad={() => setForceRender(c => c + 1)} />
+        <VideoChannel ref={channel2Ref} id="2" onStreamReady={setStream2} />
       </main>
       <footer className="bg-card/70 border-t border-border backdrop-blur-sm">
         <div className="p-4 space-y-4">
