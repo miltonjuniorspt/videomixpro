@@ -7,12 +7,17 @@ import { MainControls } from '@/components/main-controls';
 import { MixerControls } from '@/components/mixer-controls';
 import { Monitor } from 'lucide-react';
 import { Slider } from '@/components/ui/slider';
+import { ChannelMixer } from '@/components/channel-mixer';
 
 export default function VideoMixProPage() {
   const [isPlaying, setIsPlaying] = useState(false);
   const [bpm, setBpm] = useState(120.00);
   const [masterTempo, setMasterTempo] = useState(true);
   const [crossfader, setCrossfader] = useState(50);
+  const [volume1, setVolume1] = useState(80);
+  const [volume2, setVolume2] = useState(80);
+  const [eq1, setEq1] = useState({ high: 0, mid: 0, low: 0 });
+  const [eq2, setEq2] = useState({ high: 0, mid: 0, low: 0 });
 
   return (
     <div className="flex flex-col h-screen bg-background text-foreground font-body antialiased">
@@ -26,7 +31,17 @@ export default function VideoMixProPage() {
                     <p className="mt-4 font-semibold text-lg text-foreground">Mix Output</p>
                 </div>
             </div>
-            <p className="text-xs text-muted-foreground">Main output preview</p>
+            <p className="text-xs text-muted-foreground mb-4">Main output preview</p>
+            <ChannelMixer
+                volume1={volume1}
+                setVolume1={setVolume1}
+                volume2={volume2}
+                setVolume2={setVolume2}
+                eq1={eq1}
+                setEq1={setEq1}
+                eq2={eq2}
+                setEq2={setEq2}
+            />
         </div>
         <VideoChannel id="2" />
       </main>
