@@ -171,7 +171,7 @@ export default function VideoMixProPage() {
     ]);
 
     mediaRecorderRef.current = new MediaRecorder(combinedStream, {
-      mimeType: 'video/webm; codecs=vp9,opus',
+      mimeType: 'video/mp4',
     });
 
     mediaRecorderRef.current.ondataavailable = (event) => {
