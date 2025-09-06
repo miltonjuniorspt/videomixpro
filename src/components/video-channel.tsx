@@ -59,7 +59,7 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
     const [audioFile, setAudioFile] = useState<File | null>(null);
     const [pitch, setPitch] = useState(0);
     const [pitchRange, setPitchRange] = useState(16);
-    const [isChannelPlaying, setIsChannelPlaying] = useState(false);
+    const [isChannelPlaying, setIsChannelPlaying]_useState(false);
     const videoRef = useRef<HTMLVideoElement>(null);
     const { toast } = useToast();
     const [cuePoints, setCuePoints] = useState<CuePoints>({ intro: null, beat: null, voice: null, break: null });
@@ -152,8 +152,6 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
       },
       setGain: (gain: number) => {
         if (eqGainNodeRef.current) {
-            // Map 0-100 (from UI) to a 0-2 gain range (Web Audio).
-            // 50 in UI = 1x gain (no change).
             eqGainNodeRef.current.gain.value = gain / 50; 
         }
       },

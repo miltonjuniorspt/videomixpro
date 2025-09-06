@@ -3,6 +3,7 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 
 export const metadata: Metadata = {
+  metadataBase: null,
   title: 'VideoMix Pro',
   description: 'Software for professional video mixing with AI-powered features.',
 };

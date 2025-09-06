@@ -28,11 +28,11 @@ export default function VideoMixProPage() {
   const channel2Ref = useRef<VideoChannelHandle>(null);
 
   useEffect(() => {
-    channel1Ref.current?.setVolume(volume1 / 100);
+    channel1Ref.current?.setVolume(volume1);
   }, [volume1]);
 
   useEffect(() => {
-    channel2Ref.current?.setVolume(volume2 / 100);
+    channel2Ref.current?.setVolume(volume2);
   }, [volume2]);
 
   useEffect(() => {
@@ -44,11 +44,11 @@ export default function VideoMixProPage() {
   }, [eq2]);
   
   useEffect(() => {
-    channel1Ref.current?.setGain(gain1 / 50); // 0 to 2
+    channel1Ref.current?.setGain(gain1);
   }, [gain1]);
 
   useEffect(() => {
-    channel2Ref.current?.setGain(gain2 / 50); // 0 to 2
+    channel2Ref.current?.setGain(gain2);
   }, [gain2]);
 
   useEffect(() => {
