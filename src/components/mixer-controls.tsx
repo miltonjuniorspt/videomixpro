@@ -64,8 +64,8 @@ export const MixerControls: FC<MixerControlsProps> = ({
                     thumbClassName="h-5 w-3 rounded-none bg-neutral-500 border-neutral-400"
                 />
             </div>
-             <div className="w-full grid grid-cols-[1fr_auto_1fr] items-center gap-8 pt-2">
-                <div className="flex items-center gap-2 justify-start">
+             <div className="w-full flex justify-between items-center gap-4 pt-2">
+                <div className="flex items-center gap-2">
                     <Button 
                         size="default" 
                         variant="destructive"
@@ -83,15 +83,11 @@ export const MixerControls: FC<MixerControlsProps> = ({
                 </div>
                 
                 <div className="flex items-center gap-4">
-                    {/* Placeholder for center controls if needed in the future */}
-                </div>
-                
-                 <div className="flex items-center justify-end gap-4">
                     <div className="flex items-center gap-2">
                         <AutomatedMixingDialog />
                         <AutomatedBpmDialog />
                     </div>
-                    <div className="flex items-center gap-2 border-l border-border pl-4">
+                    <div className="flex items-center gap-2">
                         <div className="flex flex-col items-center gap-1">
                             <Input 
                             type="number"
@@ -106,7 +102,10 @@ export const MixerControls: FC<MixerControlsProps> = ({
                             <Label htmlFor="master-tempo" className="text-xs">Master</Label>
                         </div>
                     </div>
-                    <div className="flex items-center justify-center border-l border-border pl-4">
+                </div>
+                
+                 <div className="flex items-center justify-end gap-4">
+                    <div className="flex items-center justify-center">
                         <Tabs value={viewMode} onValueChange={(v) => onViewModeChange(v as any)} className="w-[150px]">
                             <TabsList className="grid w-full grid-cols-2 h-10">
                                 <TabsTrigger value="mixer">Mixer</TabsTrigger>
@@ -114,7 +113,7 @@ export const MixerControls: FC<MixerControlsProps> = ({
                             </TabsList>
                         </Tabs>
                     </div>
-                    <div className="flex items-center justify-end gap-2 border-l border-border pl-4">
+                    <div className="flex items-center justify-end gap-2">
                         <VideoFxPopover 
                             videoTransition={videoTransition}
                             onVideoTransitionChange={onVideoTransitionChange}
