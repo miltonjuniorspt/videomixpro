@@ -25,14 +25,18 @@ type CuePoints = {
 };
 
 function fileToDataUri(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      resolve(reader.result as string);
-    };
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
-  });
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result === 'string') {
+          resolve(reader.result);
+        } else {
+          reject(new Error('Failed to read file as Data URI'));
+        }
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
 }
 
 export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
@@ -42,7 +46,6 @@ export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
     const [pitch, setPitch] = useState(0);
     const [isChannelPlaying, setIsChannelPlaying] = useState(false);
     const videoRef = useRef<HTMLVideoElement>(null);
-    const canvasRef = useRef<HTMLCanvasElement>(null);
     const { toast } = useToast();
     const [cuePoints, setCuePoints] = useState<CuePoints>({ intro: null, beat: null, voice: null, break: null });
     const [duration, setDuration] = useState(0);
@@ -84,16 +87,6 @@ export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
     const handleAudioFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         setAudioFile(e.target.files ? e.target.files[0] : null);
     };
-
-    const generateThumbnail = (videoEl: HTMLVideoElement) => {
-        const canvas = canvasRef.current;
-        if (canvas) {
-            const ctx = canvas.getContext('2d');
-            if (ctx) {
-                ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
-            }
-        }
-    }
     
     const handlePlayPause = () => {
         if (videoRef.current) {
@@ -102,7 +95,6 @@ export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
             } else {
                 videoRef.current.play();
             }
-            setIsChannelPlaying(!isChannelPlaying);
         }
     }
     
@@ -110,16 +102,12 @@ export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
         if (videoRef.current) {
             videoRef.current.pause();
             videoRef.current.currentTime = 0;
-            setIsChannelPlaying(false);
         }
     }
 
     const handleRewind = () => {
         if (videoRef.current) {
             videoRef.current.currentTime = 0;
-            if (!isChannelPlaying) {
-                generateThumbnail(videoRef.current);
-            }
         }
     }
     
@@ -132,7 +120,6 @@ export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
             video.currentTime = cueTime;
             if (!isChannelPlaying) {
                 video.play();
-                setIsChannelPlaying(true);
             }
         } else {
             const newTime = video.currentTime;
@@ -189,23 +176,18 @@ export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
             <CardContent className="flex-1 flex flex-col gap-4">
                 <div className="aspect-video bg-muted rounded-md flex items-center justify-center p-2 text-center overflow-hidden">
                     {videoUrl ? (
-                        <>
-                            <video 
-                                ref={videoRef}
-                                src={videoUrl}
-                                onPlay={() => setIsChannelPlaying(true)}
-                                onPause={() => setIsChannelPlaying(false)}
-                                onEnded={() => setIsChannelPlaying(false)}
-                                onLoadedData={(e) => {
-                                  generateThumbnail(e.currentTarget);
-                                  setDuration(e.currentTarget.duration);
-                                }}
-                                onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
-                                className={cn("w-full h-full object-contain rounded-md", !isChannelPlaying && "hidden")}
-                            />
-                             <canvas ref={canvasRef} className={cn("w-full h-full object-contain rounded-md", isChannelPlaying && "hidden")} width="640" height="360"></canvas>
-                        </>
-
+                        <video 
+                            ref={videoRef}
+                            src={videoUrl}
+                            onPlay={() => setIsChannelPlaying(true)}
+                            onPause={() => setIsChannelPlaying(false)}
+                            onEnded={() => setIsChannelPlaying(false)}
+                            onLoadedData={(e) => {
+                              setDuration(e.currentTarget.duration);
+                            }}
+                            onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
+                            className="w-full h-full object-contain rounded-md"
+                        />
                     ) : (
                         <Video className="w-12 h-12 text-muted-foreground" />
                     )}
