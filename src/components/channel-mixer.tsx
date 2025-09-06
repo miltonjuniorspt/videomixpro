@@ -75,16 +75,14 @@ const VUBar = ({ level }: { level: number; }) => {
     return (
       <div className="relative flex justify-center items-center h-48 w-14">
         <Ruler side="left" />
-        <div className="flex-1 h-full flex justify-center items-center">
-            <Slider
-              value={[value]}
-              onValueChange={(v) => onChange(v[0])}
-              orientation="vertical"
-              disabled={disabled}
-              className="w-2.5 h-full [&>span:first-child]:bg-transparent"
-              thumbClassName="h-6 w-8 rounded-none bg-neutral-900 border-t-4 border-neutral-100 shadow-md cursor-pointer block ring-offset-0 focus-visible:ring-1 focus-visible:ring-primary/50"
-            />
-        </div>
+        <Slider
+          value={[value]}
+          onValueChange={(v) => onChange(v[0])}
+          orientation="vertical"
+          disabled={disabled}
+          className="w-2.5 h-full [&>span:first-child]:bg-transparent mx-auto"
+          thumbClassName="h-6 w-8 rounded-none bg-neutral-900 border-t-4 border-neutral-100 shadow-md cursor-pointer block ring-offset-0 focus-visible:ring-1 focus-visible:ring-primary/50"
+        />
         <Ruler side="right" />
       </div>
     );
@@ -108,7 +106,7 @@ export function ChannelMixer({
                 </div>
                 
                 {/* Center Section */}
-                <div className="flex items-start justify-between h-full px-4 border-x border-black/30">
+                <div className="flex items-start justify-between h-full px-2 border-x border-black/30">
                     {/* Channel 1 Fader */}
                     <div className="flex flex-col items-center gap-2">
                          <div className="flex items-center justify-center h-20">
