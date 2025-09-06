@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
-import { Music, Video, Play, Pause, Square, Rewind, Loader2 } from 'lucide-react';
+import { Music, Video, Play, Pause, Square, Rewind } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 interface VideoChannelProps {
@@ -86,15 +86,9 @@ export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
         }
     }
     
-    const handleCuePointClick = (cue: keyof CuePoints, e: React.MouseEvent<HTMLButtonElement>) => {
+    const handleCuePointClick = (cue: keyof CuePoints) => {
         const video = videoRef.current;
         if (!video) return;
-
-        if (e.altKey) {
-            setCuePoints(prev => ({ ...prev, [cue]: null }));
-            toast({ title: `Ponto "${cue}" apagado.` });
-            return;
-        }
 
         const cueTime = cuePoints[cue];
         if (cueTime !== null) {
@@ -108,6 +102,12 @@ export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
             setCuePoints(prev => ({ ...prev, [cue]: newTime }));
             toast({ title: `Ponto "${cue}" salvo em ${newTime.toFixed(2)}s.` });
         }
+    };
+
+    const handleCuePointRightClick = (cue: keyof CuePoints, e: React.MouseEvent<HTMLButtonElement>) => {
+        e.preventDefault();
+        setCuePoints(prev => ({ ...prev, [cue]: null }));
+        toast({ title: `Ponto "${cue}" apagado.` });
     };
 
     const handleWaveformClick = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -198,10 +198,10 @@ export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
                         </div>
                     )}
                     <div className="grid grid-cols-4 gap-2">
-                        <Button variant={cuePoints.intro !== null ? "default" : "outline"} size="sm" onClick={(e) => handleCuePointClick('intro', e)}>Intro</Button>
-                        <Button variant={cuePoints.beat !== null ? "default" : "outline"} size="sm" onClick={(e) => handleCuePointClick('beat', e)}>Beat</Button>
-                        <Button variant={cuePoints.voice !== null ? "default" : "outline"} size="sm" onClick={(e) => handleCuePointClick('voice', e)}>Voice</Button>
-                        <Button variant={cuePoints.break !== null ? "default" : "outline"} size="sm" onClick={(e) => handleCuePointClick('break', e)}>Break</Button>
+                        <Button variant={cuePoints.intro !== null ? "default" : "outline"} size="sm" onClick={() => handleCuePointClick('intro')} onContextMenu={(e) => handleCuePointRightClick('intro', e)}>Intro</Button>
+                        <Button variant={cuePoints.beat !== null ? "default" : "outline"} size="sm" onClick={() => handleCuePointClick('beat')} onContextMenu={(e) => handleCuePointRightClick('beat', e)}>Beat</Button>
+                        <Button variant={cuePoints.voice !== null ? "default" : "outline"} size="sm" onClick={() => handleCuePointClick('voice')} onContextMenu={(e) => handleCuePointRightClick('voice', e)}>Voice</Button>
+                        <Button variant={cuePoints.break !== null ? "default" : "outline"} size="sm" onClick={() => handleCuePointClick('break')} onContextMenu={(e) => handleCuePointRightClick('break', e)}>Break</Button>
                     </div>
                     <div className="grid gap-2">
                         <div className="flex justify-between items-center">
