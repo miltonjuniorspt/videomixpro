@@ -10,9 +10,10 @@ interface MixOutputProps {
     stream2: MediaStream | null;
     crossfader: number; // 0 (left) to 100 (right)
     transitionType: VideoTransitionType;
+    cinemaMode: boolean;
 }
 
-export function MixOutput({ stream1, stream2, crossfader, transitionType }: MixOutputProps) {
+export function MixOutput({ stream1, stream2, crossfader, transitionType, cinemaMode }: MixOutputProps) {
     const output1Ref = useRef<HTMLVideoElement>(null);
     const output2Ref = useRef<HTMLVideoElement>(null);
 
@@ -99,6 +100,13 @@ export function MixOutput({ stream1, stream2, crossfader, transitionType }: MixO
                     playsInline
                     muted
                 />
+            )}
+
+            {cinemaMode && (
+                <>
+                    <div className="absolute top-0 left-0 w-full h-[12%] bg-black pointer-events-none" />
+                    <div className="absolute bottom-0 left-0 w-full h-[12%] bg-black pointer-events-none" />
+                </>
             )}
         </div>
     );

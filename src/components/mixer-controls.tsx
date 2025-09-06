@@ -30,6 +30,8 @@ interface MixerControlsProps {
   onSyncBpm: () => void;
   videoTransition: VideoTransitionType;
   onVideoTransitionChange: (type: VideoTransitionType) => void;
+  cinemaMode: boolean;
+  onCinemaModeChange: (value: boolean) => void;
 }
 
 export const MixerControls: FC<MixerControlsProps> = ({ 
@@ -42,6 +44,8 @@ export const MixerControls: FC<MixerControlsProps> = ({
     onSyncBpm,
     videoTransition,
     onVideoTransitionChange,
+    cinemaMode,
+    onCinemaModeChange
 }) => {
     const videoFxButtons: { type: VideoTransitionType; icon: React.ReactNode; label: string }[] = [
         { type: 'blend', icon: <Blend />, label: 'Blend' },
@@ -64,9 +68,15 @@ export const MixerControls: FC<MixerControlsProps> = ({
                     />
                     <div className="text-sm font-semibold text-muted-foreground">BPM</div>
                 </div>
-                <div className="flex items-center gap-2">
-                    <Switch id="master-tempo" checked={masterTempo} onCheckedChange={onMasterTempoChange} />
-                    <Label htmlFor="master-tempo">Master Tempo</Label>
+                <div className="flex flex-col gap-2">
+                    <div className="flex items-center gap-2">
+                        <Switch id="master-tempo" checked={masterTempo} onCheckedChange={onMasterTempoChange} />
+                        <Label htmlFor="master-tempo">Master Tempo</Label>
+                    </div>
+                    <div className="flex items-center gap-2">
+                        <Switch id="cinema-mode" checked={cinemaMode} onCheckedChange={onCinemaModeChange} />
+                        <Label htmlFor="cinema-mode">Modo Cinema</Label>
+                    </div>
                 </div>
                 <Button variant="outline" onClick={onSyncBpm}><GitMerge className="mr-2 h-4 w-4"/> Sync BPM</Button>
                 <div className="flex items-center gap-2 border-l border-border pl-4">

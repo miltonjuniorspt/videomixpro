@@ -22,6 +22,7 @@ export default function VideoMixProPage() {
   const [cue1, setCue1] = useState(false);
   const [cue2, setCue2] = useState(false);
   const [videoTransition, setVideoTransition] = useState<VideoTransitionType>('blend');
+  const [cinemaMode, setCinemaMode] = useState(false);
   
   const [stream1, setStream1] = useState<MediaStream | null>(null);
   const [stream2, setStream2] = useState<MediaStream | null>(null);
@@ -111,6 +112,7 @@ export default function VideoMixProPage() {
               stream2={stream2}
               crossfader={crossfader}
               transitionType={videoTransition}
+              cinemaMode={cinemaMode}
             />
             <ChannelMixer
                 volume1={volume1}
@@ -149,6 +151,8 @@ export default function VideoMixProPage() {
                     onSyncBpm={handleSyncBpm}
                     videoTransition={videoTransition}
                     onVideoTransitionChange={setVideoTransition}
+                    cinemaMode={cinemaMode}
+                    onCinemaModeChange={setCinemaMode}
                 />
             </div>
             <div className="flex justify-end">
