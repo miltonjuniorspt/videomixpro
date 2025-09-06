@@ -64,8 +64,8 @@ export const MixerControls: FC<MixerControlsProps> = ({
                     thumbClassName="h-5 w-3 rounded-none bg-neutral-500 border-neutral-400"
                 />
             </div>
-             <div className="w-full flex justify-start items-center gap-8 pt-2">
-                <div className="flex items-center gap-2">
+             <div className="w-full grid grid-cols-[1fr_auto_1fr] items-center gap-8 pt-2">
+                <div className="flex items-center gap-2 justify-start">
                     <Button 
                         size="default" 
                         variant="destructive"
@@ -82,37 +82,37 @@ export const MixerControls: FC<MixerControlsProps> = ({
                      <Button variant="outline" onClick={onSyncBpm}><GitMerge className="mr-2 h-4 w-4"/> Sync</Button>
                 </div>
                 
-                <div className="flex items-center gap-2">
-                    <AutomatedMixingDialog />
-                    <AutomatedBpmDialog />
+                <div className="flex items-center gap-4">
+                    <div className="flex items-center gap-2">
+                        <AutomatedMixingDialog />
+                        <AutomatedBpmDialog />
+                    </div>
+                    <div className="flex items-center gap-2 border-l border-border pl-4">
+                        <div className="flex flex-col items-center gap-1">
+                            <Input 
+                            type="number"
+                            value={bpm.toFixed(2)}
+                            onChange={(e) => onBpmChange(parseFloat(e.target.value))}
+                            className="w-28 text-3xl font-bold font-mono tracking-tighter text-primary bg-transparent border-none text-center h-auto p-0"
+                            />
+                            <div className="text-xs font-semibold text-muted-foreground">BPM</div>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                            <Switch id="master-tempo" checked={masterTempo} onCheckedChange={onMasterTempoChange} />
+                            <Label htmlFor="master-tempo" className="text-xs">Master</Label>
+                        </div>
+                    </div>
+                    <div className="flex items-center justify-center border-l border-border pl-4">
+                        <Tabs value={viewMode} onValueChange={(v) => onViewModeChange(v as any)} className="w-[150px]">
+                            <TabsList className="grid w-full grid-cols-2 h-10">
+                                <TabsTrigger value="mixer">Mixer</TabsTrigger>
+                                <TabsTrigger value="mpc">MPC</TabsTrigger>
+                            </TabsList>
+                        </Tabs>
+                    </div>
                 </div>
                 
-                <div className="flex items-center gap-4 border-l border-border pl-4">
-                    <div className="flex flex-col items-center gap-1">
-                        <Input 
-                        type="number"
-                        value={bpm.toFixed(2)}
-                        onChange={(e) => onBpmChange(parseFloat(e.target.value))}
-                        className="w-28 text-3xl font-bold font-mono tracking-tighter text-primary bg-transparent border-none text-center h-auto p-0"
-                        />
-                        <div className="text-xs font-semibold text-muted-foreground">BPM</div>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                        <Switch id="master-tempo" checked={masterTempo} onCheckedChange={onMasterTempoChange} />
-                        <Label htmlFor="master-tempo" className="text-xs">Master</Label>
-                    </div>
-                </div>
-
-                <div className="flex items-center justify-center border-l border-border pl-4">
-                    <Tabs value={viewMode} onValueChange={(v) => onViewModeChange(v as any)} className="w-[150px]">
-                        <TabsList className="grid w-full grid-cols-2 h-10">
-                            <TabsTrigger value="mixer">Mixer</TabsTrigger>
-                            <TabsTrigger value="mpc">MPC</TabsTrigger>
-                        </TabsList>
-                    </Tabs>
-                </div>
-                
-                 <div className="flex items-center justify-end gap-2 border-l border-border pl-4">
+                 <div className="flex items-center justify-end gap-2">
                     <VideoFxPopover 
                         videoTransition={videoTransition}
                         onVideoTransitionChange={onVideoTransitionChange}
