@@ -18,8 +18,6 @@ interface VideoChannelProps {
   onStreamReady: (stream: MediaStream | null) => void;
   onBpmDetected: (bpm: number | null) => void;
   audioContext: AudioContext | null;
-  isArmed: boolean;
-  onArmToggle: () => void;
 }
 
 type CuePoints = {
@@ -65,7 +63,7 @@ function fileToDataUri(file: File): Promise<string> {
     });
 }
 
-export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle, VideoChannelProps>(({ id, className, onStreamReady, onBpmDetected, audioContext, isArmed, onArmToggle }, ref) => {
+export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle, VideoChannelProps>(({ id, className, onStreamReady, onBpmDetected, audioContext }, ref) => {
     const [videoFile, setVideoFile] = useState<File | null>(null);
     const [audioFile, setAudioFile] = useState<File | null>(null);
     const [pitch, setPitch] = useState(0);
@@ -408,14 +406,6 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
                 <CardTitle>Channel {id}</CardTitle>
                 <div className="flex items-center gap-2">
                     <div className="text-xs font-mono bg-muted px-2 py-1 rounded-md">{formatTime(currentTime)} / {formatTime(duration)}</div>
-                    <Button 
-                        variant={isArmed ? 'destructive' : 'outline'}
-                        size="sm"
-                        onClick={onArmToggle}
-                        className="h-8 w-16"
-                    >
-                        {isArmed ? 'ARMED' : 'ARM'}
-                    </Button>
                 </div>
             </CardHeader>
             <CardContent className="flex-1 flex flex-col gap-4 p-4 pt-0">

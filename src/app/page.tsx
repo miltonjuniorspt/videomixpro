@@ -62,7 +62,6 @@ export default function VideoMixProPage() {
   
   // MPC Sampler State
   const [samples, setSamples] = useState<Record<string, Sample>>({});
-  const [armedChannel, setArmedChannel] = useState<'1' | '2' | null>(null);
 
   useEffect(() => {
     // Initialize the master AudioContext
@@ -77,7 +76,7 @@ export default function VideoMixProPage() {
     const ch1Output = channel1Ref.current?.getAudioOutputNode();
     const ch2Output = channel2Ref.current?.getAudioOutputNode();
     
-    // Disconnect any previous connections
+    // Disconnect any previous connections to avoid duplicates
     ch1Output?.disconnect();
     ch2Output?.disconnect();
 
@@ -90,11 +89,8 @@ export default function VideoMixProPage() {
       ch2Output.connect(mediaStreamDestinationRef.current); // Connect to recording destination
     }
 
-    return () => {
-      ch1Output?.disconnect();
-      ch2Output?.disconnect();
-    };
-  }, [stream1, stream2]); // Rerun when streams change
+    // No need for a cleanup function that disconnects, as we do it at the start of the effect.
+  }, [stream1, stream2, isPlaying]);
 
 
   useEffect(() => {
@@ -181,7 +177,7 @@ export default function VideoMixProPage() {
     ]);
 
     mediaRecorderRef.current = new MediaRecorder(combinedStream);
-
+    
     mediaRecorderRef.current.ondataavailable = (event) => {
       if (event.data.size > 0) {
         recordedChunksRef.current.push(event.data);
@@ -248,25 +244,23 @@ export default function VideoMixProPage() {
 
 
   const handleSetSample = (padId: string) => {
-    if (!armedChannel) {
-        toast({ variant: 'destructive', title: 'Nenhum canal armado', description: 'Clique em "ARM" em um canal para definir um sample.' });
-        return;
-    }
-    
-    const channelRef = armedChannel === '1' ? channel1Ref : channel2Ref;
+    // Determine active channel based on crossfader
+    const activeChannelId = crossfader > 50 ? '2' : '1';
+    const channelRef = activeChannelId === '1' ? channel1Ref : channel2Ref;
+
     const currentTime = channelRef.current?.getCurrentTime();
 
     if (typeof currentTime !== 'number') {
-        toast({ variant: 'destructive', title: 'Vídeo não carregado', description: `Carregue um vídeo no canal ${armedChannel} primeiro.` });
+        toast({ variant: 'destructive', title: 'Vídeo não carregado', description: `Carregue um vídeo no canal ${activeChannelId} primeiro.` });
         return;
     }
 
     setSamples(prev => ({
         ...prev,
-        [padId]: { channelId: armedChannel, cueTime: currentTime }
+        [padId]: { channelId: activeChannelId, cueTime: currentTime }
     }));
 
-    toast({ title: 'Sample Definido!', description: `${padId} atribuído ao canal ${armedChannel} em ${currentTime.toFixed(2)}s.`});
+    toast({ title: 'Sample Definido!', description: `${padId} atribuído ao canal ${activeChannelId} em ${currentTime.toFixed(2)}s.`});
   };
 
   const handleTriggerSample = (padId: string) => {
@@ -287,10 +281,6 @@ export default function VideoMixProPage() {
       toast({ title: 'Sample Limpo', description: `${padId} está agora vazio.`});
   }
 
-  const handleToggleArm = (channelId: '1' | '2') => {
-      setArmedChannel(prev => prev === channelId ? null : channelId);
-  }
-
 
   return (
     <div className="flex flex-col h-screen bg-background text-foreground font-body antialiased">
@@ -302,8 +292,6 @@ export default function VideoMixProPage() {
           onStreamReady={setStream1} 
           onBpmDetected={setOriginalBpm1}
           audioContext={audioContextRef.current}
-          isArmed={armedChannel === '1'}
-          onArmToggle={() => handleToggleArm('1')}
         />
         <div className="flex flex-col gap-4 items-center h-full">
             <div className="relative w-full">
@@ -351,8 +339,6 @@ export default function VideoMixProPage() {
           onStreamReady={setStream2} 
           onBpmDetected={setOriginalBpm2}
           audioContext={audioContextRef.current} 
-          isArmed={armedChannel === '2'}
-          onArmToggle={() => handleToggleArm('2')}
         />
       </main>
       <footer className="bg-card/70 border-t border-border backdrop-blur-sm">
