@@ -32,6 +32,7 @@ export default function VideoMixProPage() {
     text: "VideoMix Pro",
     font: 'Anton',
     fontSize: 72,
+    color: '#FFFFFF',
     isKnockout: true,
     visible: true,
     position: { x: 50, y: 50 }

@@ -6,6 +6,7 @@ export interface TextFxState {
     text: string;
     font: string;
     fontSize: number;
+    color: string;
     isKnockout: boolean;
     visible: boolean;
     position: { x: number, y: number };
@@ -32,6 +33,7 @@ export function TextOverlay({ state }: TextOverlayProps) {
     const textStyles: React.CSSProperties = {
         fontFamily: FONT_FAMILY_MAP[state.font] || 'sans-serif',
         fontSize: `${state.fontSize}px`,
+        color: state.isKnockout ? '#FFFFFF' : state.color,
         top: `${state.position.y}%`,
         left: `${state.position.x}%`,
         transform: 'translate(-50%, -50%)',
@@ -48,10 +50,10 @@ export function TextOverlay({ state }: TextOverlayProps) {
             <div
                 className={cn(
                     "absolute inset-0 font-bold uppercase text-center w-full break-words flex items-center justify-center",
-                    state.isKnockout ? 'text-white' : 'text-white',
                 )}
                 style={{
                     textShadow: state.isKnockout ? 'none' : '0px 0px 5px rgba(0,0,0,0.7)',
+                    color: state.isKnockout ? '#FFFFFF' : state.color,
                 }}
             >
                 {state.text}
