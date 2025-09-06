@@ -60,7 +60,7 @@ export function TextFxControls({ state, onStateChange }: TextFxControlsProps) {
           <Slider 
             id='font-size-slider'
             value={[state.fontSize]}
-            onValueValueChange={(v) => handleUpdate('fontSize', v[0])}
+            onValueChange={(v) => handleUpdate('fontSize', v[0])}
             min={12}
             max={200}
             step={1}
