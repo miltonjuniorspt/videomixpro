@@ -23,7 +23,7 @@ export default function VideoMixProPage() {
   const [filter2, setFilter2] = useState(0);
   const [cue1, setCue1] = useState(false);
   const [cue2, setCue2] = useState(false);
-  const [_, setForceRender] = useState(0);
+  const [forceRender, setForceRender] = useState(0);
 
   const channel1Ref = useRef<VideoChannelHandle>(null);
   const channel2Ref = useRef<VideoChannelHandle>(null);
@@ -69,7 +69,7 @@ export default function VideoMixProPage() {
 
   useEffect(() => {
     setForceRender(c => c + 1);
-  }, [channel1Ref.current, channel2Ref.current]);
+  }, []);
 
   return (
     <div className="flex flex-col h-screen bg-background text-foreground font-body antialiased">
@@ -78,7 +78,7 @@ export default function VideoMixProPage() {
         <VideoChannel ref={channel1Ref} id="1" onVideoLoad={() => setForceRender(c => c + 1)} />
         <div className="flex flex-col gap-4 items-center h-full">
             <MixOutput
-              key={`${channel1Ref.current?.videoRef?.current?.src}-${channel2Ref.current?.videoRef?.current?.src}`}
+              key={forceRender}
               video1Ref={channel1Ref.current?.videoRef}
               video2Ref={channel2Ref.current?.videoRef}
               crossfader={crossfader}

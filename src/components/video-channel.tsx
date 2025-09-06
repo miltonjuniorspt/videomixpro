@@ -93,6 +93,12 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
 
         const source = context.createMediaElementSource(videoRef.current);
         sourceNodeRef.current = source;
+        
+        // Setup a single stream destination to share across channels
+        const streamDestination = context.createMediaStreamDestination();
+        if(videoRef.current) {
+            videoRef.current.srcObject = streamDestination.stream;
+        }
 
         const mainGainNode = context.createGain();
         mainGainNodeRef.current = mainGainNode;
@@ -238,14 +244,14 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
             setOriginalBpm(null);
             setDisplayedBpm(null);
             handleBpmDetection(file);
-            onVideoLoad?.();
-
+            
             if (!audioContextRef.current) {
                 setupAudioContext();
             }
             if(audioContextRef.current?.state === 'suspended') {
                 audioContextRef.current.resume();
             }
+            onVideoLoad?.();
         }
     };
 

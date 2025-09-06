@@ -17,7 +17,7 @@ export function MixOutput({ video1Ref, video2Ref, crossfader }: MixOutputProps) 
         const video1 = video1Ref?.current;
         const output1 = output1Ref.current;
         if (video1 && output1 && video1.srcObject) {
-            output1.srcObject = video1.captureStream();
+            output1.srcObject = video1.srcObject;
             output1.play().catch(e => console.error("Error playing mix output 1:", e));
         }
     }, [video1Ref]);
@@ -26,7 +26,7 @@ export function MixOutput({ video1Ref, video2Ref, crossfader }: MixOutputProps) 
         const video2 = video2Ref?.current;
         const output2 = output2Ref.current;
         if (video2 && output2 && video2.srcObject) {
-            output2.srcObject = video2.captureStream();
+            output2.srcObject = video2.srcObject;
             output2.play().catch(e => console.error("Error playing mix output 2:", e));
         }
     }, [video2Ref]);
