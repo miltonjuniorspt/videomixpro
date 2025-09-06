@@ -249,6 +249,7 @@ export default function VideoMixProPage() {
     const video2Loaded = !!channel2Ref.current?.getVideoFileName();
 
     let activeChannelId: '1' | '2' | null = null;
+    let channelRef: React.RefObject<VideoChannelHandle> | null = null;
 
     if (video1Loaded && !video2Loaded) {
       activeChannelId = '1';
@@ -260,8 +261,8 @@ export default function VideoMixProPage() {
       toast({ variant: 'destructive', title: 'Nenhum vídeo carregado', description: 'Carregue um vídeo em um dos canais para criar um sample.' });
       return;
     }
-
-    const channelRef = activeChannelId === '1' ? channel1Ref : channel2Ref;
+    
+    channelRef = activeChannelId === '1' ? channel1Ref : channel2Ref;
 
     const existingSample = samples[padId];
     if (existingSample) {
@@ -293,7 +294,11 @@ export default function VideoMixProPage() {
       const currentVideoName = channelRef.current?.getVideoFileName();
 
       if (currentVideoName !== sample.videoName) {
-          toast({ variant: 'destructive', title: 'Vídeo Incorreto', description: `Vídeo original do sample não está carregado no Canal ${sample.channelId}.` });
+          toast({ 
+              variant: 'destructive', 
+              title: 'Vídeo Incorreto', 
+              description: `O vídeo "${sample.videoName}" não está carregado no Canal ${sample.channelId}.` 
+          });
           return;
       }
 
@@ -370,7 +375,7 @@ export default function VideoMixProPage() {
           id="2"
           onStreamReady={setStream2} 
           onBpmDetected={setOriginalBpm2}
-          audioContext={audioContextRef.current} 
+          audioContext={audioContextRef.current}
         />
       </main>
       <footer className="bg-card/70 border-t border-border backdrop-blur-sm">
