@@ -251,7 +251,7 @@ export default function VideoMixProPage() {
     }
     
     // Determine active channel based on crossfader
-    const activeChannelId = crossfader > 50 ? '2' : '1';
+    const activeChannelId = crossfader < 50 ? '1' : '2';
     const channelRef = activeChannelId === '1' ? channel1Ref : channel2Ref;
 
     const currentTime = channelRef.current?.getCurrentTime();
