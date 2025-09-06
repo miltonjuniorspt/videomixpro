@@ -89,7 +89,7 @@ export function ChannelMixer({
                 </div>
                 
                 {/* Center Section */}
-                <div className="flex items-start justify-between pt-1 border-x border-black/30 px-4">
+                <div className="flex items-start justify-center gap-8 pt-1 border-x border-black/30 px-4">
                     {/* Channel 1 Fader */}
                     <div className="flex flex-col items-center gap-2">
                          <div className="h-20 flex items-center justify-center">
