@@ -31,7 +31,6 @@ export default function VideoMixProPage() {
                     <p className="mt-4 font-semibold text-lg text-foreground">Mix Output</p>
                 </div>
             </div>
-            <p className="text-xs text-muted-foreground mb-4">Main output preview</p>
             <ChannelMixer
                 volume1={volume1}
                 setVolume1={setVolume1}
