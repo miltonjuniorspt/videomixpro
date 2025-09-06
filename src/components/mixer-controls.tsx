@@ -4,7 +4,7 @@ import type { FC } from 'react';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
-import { GitMerge, Loader2, Radio, Play, Pause } from 'lucide-react';
+import { GitMerge, Loader2, Radio } from 'lucide-react';
 import { AutomatedMixingDialog } from './automated-mixing-dialog';
 import { AutomatedBpmDialog } from './automated-bpm-dialog';
 import { Slider } from './ui/slider';
@@ -58,8 +58,8 @@ export const MixerControls: FC<MixerControlsProps> = ({
     onViewModeChange
 }) => {
     return (
-        <div className="flex flex-col gap-4 w-full max-w-4xl items-center">
-            <div className="w-full flex flex-col items-center gap-2">
+        <div className="flex flex-col gap-4 w-full max-w-7xl items-center mx-auto p-4">
+            <div className="w-full max-w-lg flex flex-col items-center gap-2">
                 <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">CROSSFADER</Label>
                 <Slider 
                     value={[crossfader]} 
@@ -69,7 +69,7 @@ export const MixerControls: FC<MixerControlsProps> = ({
                 />
             </div>
              <div className="w-full flex justify-between items-center gap-4 pt-2">
-                 <div className="flex items-center gap-2">
+                 <div className="flex items-center gap-2 justify-start">
                     <Button 
                         size="default" 
                         variant="destructive"

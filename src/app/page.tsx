@@ -444,36 +444,26 @@ export default function VideoMixProPage() {
         />
       </main>
       <footer className="bg-card/70 border-t border-border backdrop-blur-sm">
-        <div className="grid grid-cols-3 items-center p-4 max-w-7xl mx-auto">
-            <div className="flex justify-start">
-               
-            </div>
-            <div className="flex justify-center">
-                 <MixerControls 
-                    isPlaying={isPlaying}
-                    onPlayPauseToggle={() => setIsPlaying(!isPlaying)}
-                    bpm={bpm} 
-                    onBpmChange={setBpm}
-                    masterTempo={masterTempo} 
-                    onMasterTempoChange={setMasterTempo} 
-                    crossfader={crossfader}
-                    onCrossfaderChange={setCrossfader}
-                    onSyncBpm={handleSyncBpm}
-                    videoTransition={videoTransition}
-                    onVideoTransitionChange={setVideoTransition}
-                    textFxState={textFxState}
-                    onTextFxChange={setTextFxState}
-                    isRecording={isRecording}
-                    onRecToggle={handleToggleRecording}
-                    isRendering={isRendering}
-                    viewMode={viewMode}
-                    onViewModeChange={setViewMode}
-                />
-            </div>
-            <div className="flex justify-end">
-                {/* Placeholder for right side controls if needed */}
-            </div>
-        </div>
+        <MixerControls 
+            isPlaying={isPlaying}
+            onPlayPauseToggle={() => setIsPlaying(!isPlaying)}
+            bpm={bpm} 
+            onBpmChange={setBpm}
+            masterTempo={masterTempo} 
+            onMasterTempoChange={setMasterTempo} 
+            crossfader={crossfader}
+            onCrossfaderChange={setCrossfader}
+            onSyncBpm={handleSyncBpm}
+            videoTransition={videoTransition}
+            onVideoTransitionChange={setVideoTransition}
+            textFxState={textFxState}
+            onTextFxChange={setTextFxState}
+            isRecording={isRecording}
+            onRecToggle={handleToggleRecording}
+            isRendering={isRendering}
+            viewMode={viewMode}
+            onViewModeChange={setViewMode}
+        />
       </footer>
     </div>
   );
