@@ -10,7 +10,8 @@ import { AutomatedBpmDialog } from './automated-bpm-dialog';
 import { Slider } from './ui/slider';
 import { Input } from './ui/input';
 import type { TextFxState } from './text-overlay';
-import { TextFxDialog } from './text-fx-dialog';
+import { TextFxControls } from './text-fx-controls';
+import { Card } from './ui/card';
 
 export type VideoTransitionType = 
     'blend' | 'wipe' | 'dissolve' | 'slide' | 'zoom' | 'tiktok' | 
@@ -87,8 +88,8 @@ export const MixerControls: FC<MixerControlsProps> = ({
     ];
 
     return (
-        <div className="flex flex-col gap-4 w-full max-w-2xl items-center">
-            <div className="flex gap-6 items-center">
+        <div className="flex flex-col gap-4 w-full max-w-4xl items-center">
+            <div className="flex gap-6 items-center w-full">
                 <div className="flex flex-col items-center gap-1">
                     <Input 
                       type="number"
@@ -112,41 +113,40 @@ export const MixerControls: FC<MixerControlsProps> = ({
                 <div className="flex items-center gap-2 border-l border-border pl-4">
                     <AutomatedMixingDialog />
                     <AutomatedBpmDialog />
-                    <TextFxDialog state={textFxState} onStateChange={onTextFxChange}>
-                       <Button variant="secondary" className="bg-purple-600 hover:bg-purple-600/90 text-white">
-                         <Type className="mr-2 h-4 w-4" /> TEXT FX
-                       </Button>
-                    </TextFxDialog>
                 </div>
             </div>
-            <div className="w-full flex items-center justify-center gap-8 pt-2">
+            <div className="w-full grid grid-cols-[1fr_2fr] items-start justify-center gap-8 pt-2">
                  <div className="w-full max-w-xs flex flex-col items-center gap-2">
-                     <div className="w-48">
-                         <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">CROSSFADER</Label>
-                         <Slider 
-                            value={[crossfader]} 
-                            onValueChange={(v) => onCrossfaderChange(v[0])} 
-                            className="w-full"
-                            thumbClassName="h-5 w-3 rounded-none bg-neutral-500 border-neutral-400"
-                        />
-                    </div>
+                     <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">CROSSFADER</Label>
+                     <Slider 
+                        value={[crossfader]} 
+                        onValueChange={(v) => onCrossfaderChange(v[0])} 
+                        className="w-full"
+                        thumbClassName="h-5 w-3 rounded-none bg-neutral-500 border-neutral-400"
+                    />
                 </div>
-                <div className="flex flex-col items-center gap-2">
-                    <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">VIDEO FX</Label>
-                    <div className="grid grid-cols-6 gap-1">
-                        {videoFxButtons.map((fx) => (
-                             <Button 
-                                key={fx.type}
-                                variant={videoTransition === fx.type ? 'default' : 'outline'} 
-                                size="icon"
-                                onClick={() => onVideoTransitionChange(fx.type)}
-                                title={fx.label}
-                                className="w-9 h-9"
-                            >
-                                {fx.icon}
-                            </Button>
-                        ))}
-                    </div>
+                <div className="grid grid-cols-2 gap-4">
+                    <Card className="p-3 bg-card/50">
+                        <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground px-1">VIDEO FX</Label>
+                        <div className="grid grid-cols-6 gap-1 mt-2">
+                            {videoFxButtons.map((fx) => (
+                                 <Button 
+                                    key={fx.type}
+                                    variant={videoTransition === fx.type ? 'default' : 'outline'} 
+                                    size="icon"
+                                    onClick={() => onVideoTransitionChange(fx.type)}
+                                    title={fx.label}
+                                    className="w-9 h-9"
+                                >
+                                    {fx.icon}
+                                </Button>
+                            ))}
+                        </div>
+                    </Card>
+                    <Card className="p-3 bg-card/50">
+                         <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground px-1">TEXT FX</Label>
+                         <TextFxControls state={textFxState} onStateChange={onTextFxChange} />
+                    </Card>
                 </div>
             </div>
         </div>

@@ -1,18 +1,15 @@
 'use client';
 
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/components/ui/popover';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { Switch } from './ui/switch';
 import type { TextFxState } from './text-overlay';
 import { Slider } from './ui/slider';
+import { Button } from './ui/button';
+import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 
-interface TextFxDialogProps {
+interface TextFxPopoverProps {
   children: React.ReactNode;
   state: TextFxState;
   onStateChange: (newState: TextFxState) => void;
@@ -28,7 +25,7 @@ const VJ_FONTS = [
 ];
 
 
-export function TextFxDialog({ children, state, onStateChange }: TextFxDialogProps) {
+export function TextFxPopover({ children, state, onStateChange }: TextFxPopoverProps) {
     
   const handleUpdate = <K extends keyof TextFxState>(key: K, value: TextFxState[K]) => {
     onStateChange({ ...state, [key]: value });
