@@ -74,8 +74,9 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
     // Web Audio API refs
     const audioContextRef = useRef<AudioContext | null>(null);
     const sourceNodeRef = useRef<MediaElementAudioSourceNode | null>(null);
-    const gainNodeRef = useRef<GainNode | null>(null);
+    const mainGainNodeRef = useRef<GainNode | null>(null);
     const crossfaderGainNodeRef = useRef<GainNode | null>(null);
+    const eqGainNodeRef = useRef<GainNode | null>(null);
     const lowShelfNodeRef = useRef<BiquadFilterNode | null>(null);
     const midPeakingNodeRef = useRef<BiquadFilterNode | null>(null);
     const highShelfNodeRef = useRef<BiquadFilterNode | null>(null);
@@ -91,11 +92,14 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
         const source = context.createMediaElementSource(videoRef.current);
         sourceNodeRef.current = source;
 
-        const gainNode = context.createGain();
-        gainNodeRef.current = gainNode;
+        const mainGainNode = context.createGain();
+        mainGainNodeRef.current = mainGainNode;
 
         const crossfaderGainNode = context.createGain();
         crossfaderGainNodeRef.current = crossfaderGainNode;
+        
+        const eqGainNode = context.createGain();
+        eqGainNodeRef.current = eqGainNode;
 
         const lowShelf = context.createBiquadFilter();
         lowShelf.type = 'lowshelf';
@@ -119,8 +123,9 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
         filterNodeRef.current = filterNode;
 
         source
-          .connect(gainNode)
+          .connect(mainGainNode)
           .connect(crossfaderGainNode)
+          .connect(eqGainNode)
           .connect(lowShelf)
           .connect(midPeaking)
           .connect(highShelf)
@@ -130,8 +135,8 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
 
     useImperativeHandle(ref, () => ({
       setVolume: (volume: number) => {
-          if (gainNodeRef.current) {
-            gainNodeRef.current.gain.value = volume;
+          if (mainGainNodeRef.current) {
+            mainGainNodeRef.current.gain.value = volume / 100;
           }
       },
       setCrossfaderVolume: (volume: number) => {
@@ -146,8 +151,9 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
         if(highShelfNodeRef.current) highShelfNodeRef.current.gain.value = eq.high / 100 * maxGain;
       },
       setGain: (gain: number) => {
-        if (gainNodeRef.current) {
-            gainNodeRef.current.gain.value = gain;
+        if (eqGainNodeRef.current) {
+            // Map 0-100 to a more sensible gain range, e.g., 0 to 2 (0dB to +6dB)
+            eqGainNodeRef.current.gain.value = gain / 50; 
         }
       },
       setFilter: (value: number) => {

@@ -39,27 +39,27 @@ const Knob = ({ label, value, onChange, min = -100, max = 100 }: { label: string
 
     return (
         <div className="flex flex-col items-center gap-2">
-            <div className="relative w-12 h-12">
+            <div className="relative w-14 h-14">
                  <Slider
                     value={[value]}
                     onValueChange={(v) => onChange(v[0])}
                     max={max}
                     min={min}
                     step={1}
-                    className="w-12 h-12 opacity-0 cursor-pointer absolute inset-0 z-10"
+                    className="w-14 h-14 opacity-0 cursor-pointer absolute inset-0 z-10"
                 />
-                <div className="w-12 h-12 rounded-full bg-neutral-800 border-t border-neutral-700 flex items-center justify-center shadow-inner shadow-black/50">
+                 <div className="w-14 h-14 rounded-full bg-neutral-900 border-2 border-neutral-800 flex items-center justify-center shadow-inner shadow-black/50 absolute inset-0">
                     <div 
-                        className="w-10 h-10 rounded-full bg-gradient-to-b from-neutral-700 to-neutral-800 shadow-md relative"
+                        className="w-12 h-12 rounded-full bg-gradient-to-b from-neutral-700 to-neutral-800 shadow-md relative"
                         style={{ transform: `rotate(${rotation}deg)` }}
                     >
                          <div 
-                            className="absolute top-0.5 left-1/2 -ml-px h-3 w-px bg-primary/80 shadow-[0_0_2px_hsl(var(--primary))]"
+                            className="absolute top-0 left-1/2 -ml-px h-4 w-px bg-primary/80 shadow-[0_0_2px_hsl(var(--primary))]"
                         ></div>
                     </div>
                 </div>
             </div>
-            <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{label}</Label>
+            <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{label}</Label>
         </div>
     );
 };
@@ -87,24 +87,20 @@ const VUBar = ({ level }: { level: number }) => {
     );
   };
 
-const VolumeFader = ({ value, onChange }: { value: number; onChange: (v: number) => void }) => {
+const VolumeFader = ({ value, onChange, disabled }: { value: number; onChange: (v: number) => void; disabled?: boolean }) => {
     return (
-        <div className="relative w-14 h-48 flex justify-center py-2">
-            {/* Track */}
-            <div className="absolute top-2 bottom-2 w-1.5 bg-black/50 rounded-full shadow-inner" />
-            
-            <div className="relative h-full w-full">
-                <Slider 
-                    value={[value]} 
-                    onValueChange={(v) => onChange(v[0])} 
-                    orientation="vertical" 
-                    className="[&>span:first-child]:bg-transparent w-full"
-                    thumbClassName="h-8 w-6 rounded-sm bg-gradient-to-b from-neutral-600 to-neutral-800 border-b border-neutral-900 shadow-md cursor-pointer block ring-offset-0 focus-visible:ring-1 focus-visible:ring-primary/50"
-                />
-            </div>
-        </div>
+      <div className="relative w-14 h-48 flex justify-center py-2">
+        <Slider
+          value={[value]}
+          onValueChange={(v) => onChange(v[0])}
+          orientation="vertical"
+          disabled={disabled}
+          className="w-full h-full [&>span:first-child]:bg-transparent"
+          thumbClassName="h-8 w-6 rounded-sm bg-gradient-to-b from-neutral-600 to-neutral-800 border-b border-neutral-900 shadow-md cursor-pointer block ring-offset-0 focus-visible:ring-1 focus-visible:ring-primary/50"
+        />
+      </div>
     );
-};
+  };
 
 export function ChannelMixer({ 
     volume1, setVolume1, volume2, setVolume2, 
@@ -115,7 +111,7 @@ export function ChannelMixer({
     crossfader, setCrossfader
 }: ChannelMixerProps) {
     return (
-        <Card className="w-full max-w-md p-4 bg-gradient-to-b from-neutral-800 to-neutral-900 backdrop-blur-sm shadow-xl border border-black/50 rounded-xl">
+        <Card className="w-full max-w-md p-4 bg-gradient-to-b from-neutral-900 to-black backdrop-blur-sm shadow-2xl border border-black/50 rounded-xl">
             <div className="grid grid-cols-[1fr_auto_1fr] items-start gap-4">
                 {/* Channel 1 */}
                 <div className="flex flex-col items-center gap-3">
