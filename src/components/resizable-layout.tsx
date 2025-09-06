@@ -23,8 +23,8 @@ export function ResizableLayout({ panels }: ResizableLayoutProps) {
     y: 0,
     w: 6,
     h: 4,
-    minW: 3,
-    minH: 3,
+    minW: 4,
+    minH: 4,
   }));
 
   const getInitialLayout = () => {
@@ -57,10 +57,8 @@ export function ResizableLayout({ panels }: ResizableLayoutProps) {
   };
 
   if (!isMounted) {
-    // Renderiza um placeholder ou nada no servidor para evitar o erro de hidratação.
-    // O layout completo será renderizado no cliente.
     return (
-        <div className="w-full h-[180px]"></div> // Altura aproximada do componente para evitar pulos no layout
+        <div className="w-full h-[180px]"></div>
     );
   }
 
@@ -74,9 +72,11 @@ export function ResizableLayout({ panels }: ResizableLayoutProps) {
       className="w-full"
     >
       {panels.map((panel) => (
-        <div key={panel.id} className="group flex flex-col bg-card/50 rounded-lg">
-            <div className="react-grid-drag-handle cursor-move h-4 w-full flex-shrink-0"></div>
-            <div className="flex-grow overflow-hidden px-1 pb-1">
+        <div key={panel.id} className="group bg-card/50 rounded-lg p-2 flex flex-col">
+            <div className="react-grid-drag-handle cursor-move h-4 w-full flex-shrink-0 rounded-t-md mb-1 flex items-center justify-center">
+              <div className="w-8 h-1 bg-muted rounded-full" />
+            </div>
+            <div className="flex-grow overflow-hidden">
                 {panel.content}
             </div>
         </div>
