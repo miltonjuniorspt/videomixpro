@@ -83,6 +83,10 @@ export const MixerControls: FC<MixerControlsProps> = ({
                 </div>
                 
                 <div className="flex items-center gap-4">
+                    {/* Placeholder for center controls if needed in the future */}
+                </div>
+                
+                 <div className="flex items-center justify-end gap-4">
                     <div className="flex items-center gap-2">
                         <AutomatedMixingDialog />
                         <AutomatedBpmDialog />
@@ -110,17 +114,16 @@ export const MixerControls: FC<MixerControlsProps> = ({
                             </TabsList>
                         </Tabs>
                     </div>
-                </div>
-                
-                 <div className="flex items-center justify-end gap-2">
-                    <VideoFxPopover 
-                        videoTransition={videoTransition}
-                        onVideoTransitionChange={onVideoTransitionChange}
-                    />
-                    <TextFxPopover
-                        textFxState={textFxState}
-                        onTextFxChange={onTextFxChange}
-                    />
+                    <div className="flex items-center justify-end gap-2 border-l border-border pl-4">
+                        <VideoFxPopover 
+                            videoTransition={videoTransition}
+                            onVideoTransitionChange={onVideoTransitionChange}
+                        />
+                        <TextFxPopover
+                            textFxState={textFxState}
+                            onTextFxChange={onTextFxChange}
+                        />
+                    </div>
                  </div>
             </div>
         </div>
