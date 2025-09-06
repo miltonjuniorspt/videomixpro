@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
 import { Music, Video, Bookmark, Play, Pause, Square } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 
 interface VideoChannelProps {
   id: string;
@@ -21,8 +22,10 @@ export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
     const [audioFile, setAudioFile] = useState<File | null>(null);
     const [pitch, setPitch] = useState(0);
     const [isChannelPlaying, setIsChannelPlaying] = useState(false);
+    const [cuePoint, setCuePoint] = useState(0);
     const videoRef = useRef<HTMLVideoElement>(null);
     const canvasRef = useRef<HTMLCanvasElement>(null);
+    const { toast } = useToast();
 
     const handleVideoFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files ? e.target.files[0] : null;
@@ -43,11 +46,24 @@ export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
         }
     }
 
+    const handleSetCue = () => {
+        if (videoRef.current) {
+            const newCuePoint = videoRef.current.currentTime;
+            setCuePoint(newCuePoint);
+            toast({
+                description: `Cue point set at ${newCuePoint.toFixed(2)}s for Channel ${id}.`,
+            });
+        }
+    };
+    
     const handlePlayPause = () => {
         if (videoRef.current) {
             if (isChannelPlaying) {
                 videoRef.current.pause();
             } else {
+                if (videoRef.current.currentTime < cuePoint) {
+                    videoRef.current.currentTime = cuePoint;
+                }
                 videoRef.current.play();
             }
             setIsChannelPlaying(!isChannelPlaying);
@@ -59,6 +75,7 @@ export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
             videoRef.current.pause();
             videoRef.current.currentTime = 0;
             setIsChannelPlaying(false);
+            setCuePoint(0);
         }
     }
 
@@ -93,7 +110,7 @@ export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
                                 onPause={(e) => generateThumbnail(e.currentTarget)}
                                 onEnded={() => setIsChannelPlaying(false)}
                             />
-                            <canvas ref={canvasRef} className={cn("w-full h-full object-cover rounded-md", isChannelPlaying && "hidden")} width="640" height="360"></canvas>
+                             <canvas ref={canvasRef} className={cn("w-full h-full object-cover rounded-md", isChannelPlaying && "hidden")} width="640" height="360"></canvas>
                         </>
 
                     ) : (
@@ -132,7 +149,7 @@ export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
                         <Slider value={[pitch]} onValueChange={v => setPitch(v[0])} max={16} min={-16} step={0.01} />
                     </div>
                      <div className="grid grid-cols-3 gap-2">
-                        <Button variant="outline">
+                        <Button variant="outline" onClick={handleSetCue}>
                             <Bookmark className="mr-2" /> Cue
                         </Button>
                         <Button variant="outline" onClick={handlePlayPause}>
