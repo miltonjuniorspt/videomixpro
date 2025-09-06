@@ -19,8 +19,6 @@ export default function VideoMixProPage() {
   const [eq2, setEq2] = useState({ high: 0, mid: 0, low: 0 });
   const [gain1, setGain1] = useState(50);
   const [gain2, setGain2] = useState(50);
-  const [filter1, setFilter1] = useState(0);
-  const [filter2, setFilter2] = useState(0);
   const [cue1, setCue1] = useState(false);
   const [cue2, setCue2] = useState(false);
   
@@ -55,16 +53,8 @@ export default function VideoMixProPage() {
   }, [gain2]);
 
   useEffect(() => {
-    channel1Ref.current?.setFilter(filter1);
-  }, [filter1]);
-
-  useEffect(() => {
-    channel2Ref.current?.setFilter(filter2);
-  }, [filter2]);
-
-  useEffect(() => {
-    const ch1Vol = crossfader > 50 ? 1 - (crossfader - 50) / 50 : 1;
-    const ch2Vol = crossfader < 50 ? crossfader / 50 : 1;
+    const ch1Vol = crossfader <= 50 ? 1 : 1 - (crossfader - 50) / 50;
+    const ch2Vol = crossfader >= 50 ? 1 : crossfader / 50;
     channel1Ref.current?.setCrossfaderVolume(ch1Vol);
     channel2Ref.current?.setCrossfaderVolume(ch2Vol);
   }, [crossfader]);
@@ -123,10 +113,6 @@ export default function VideoMixProPage() {
                     onMasterTempoChange={setMasterTempo} 
                     crossfader={crossfader}
                     onCrossfaderChange={setCrossfader}
-                    filter1={filter1}
-                    setFilter1={setFilter1}
-                    filter2={filter2}
-                    setFilter2={setFilter2}
                 />
             </div>
             <div className="flex justify-end">
