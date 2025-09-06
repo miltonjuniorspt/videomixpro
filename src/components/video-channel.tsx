@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
-import { Music, Video, Play, Pause, Square, Rewind, Loader2 } from 'lucide-react';
+import { Music, Video, Play, Pause, Square, Rewind, Loader2, RotateCcw } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { detectBPM } from '@/ai/flows/detect-bpm';
 
@@ -252,6 +252,10 @@ export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
                             <div className="flex items-center gap-2">
                                 <Label>Pitch</Label>
                                 <div className={cn("w-2 h-2 rounded-full bg-muted transition-colors", pitch === 0 && "bg-primary shadow-[0_0_4px_hsl(var(--primary))]")}></div>
+                                <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => setPitch(0)} disabled={pitch === 0}>
+                                    <RotateCcw className="h-3 w-3" />
+                                    <span className="sr-only">Reset Pitch</span>
+                                </Button>
                             </div>
                             <span className="text-xs font-mono text-muted-foreground">{pitch > 0 ? '+' : ''}{pitch.toFixed(2)}%</span>
                         </div>
