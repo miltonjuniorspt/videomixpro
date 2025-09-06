@@ -1,5 +1,7 @@
 'use client';
 
+import { useState, useEffect } from 'react';
+import { Button } from '@/components/ui/button';
 import {
   Dialog,
   DialogContent,
@@ -7,6 +9,8 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
+  DialogFooter,
+  DialogClose,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -32,9 +36,18 @@ const VJ_FONTS = [
 
 
 export function TextFxDialog({ children, state, onStateChange }: TextFxDialogProps) {
+  const [localState, setLocalState] = useState<TextFxState>(state);
+
+  useEffect(() => {
+    setLocalState(state);
+  }, [state]);
     
   const handleUpdate = <K extends keyof TextFxState>(key: K, value: TextFxState[K]) => {
-    onStateChange({ ...state, [key]: value });
+    setLocalState({ ...localState, [key]: value });
+  };
+
+  const handleApply = () => {
+    onStateChange(localState);
   };
 
   return (
@@ -52,7 +65,7 @@ export function TextFxDialog({ children, state, onStateChange }: TextFxDialogPro
               <Label htmlFor="text-input">Text</Label>
               <Input 
                 id="text-input" 
-                value={state.text}
+                value={localState.text}
                 onChange={(e) => handleUpdate('text', e.target.value)}
                 placeholder="Enter text..."
                />
@@ -60,7 +73,7 @@ export function TextFxDialog({ children, state, onStateChange }: TextFxDialogPro
 
           <div className="grid w-full items-center gap-1.5">
               <Label htmlFor="font-select">Font</Label>
-              <Select value={state.font} onValueChange={(v) => handleUpdate('font', v)}>
+              <Select value={localState.font} onValueChange={(v) => handleUpdate('font', v)}>
                   <SelectTrigger id="font-select">
                       <SelectValue placeholder="Select font" />
                   </SelectTrigger>
@@ -73,10 +86,10 @@ export function TextFxDialog({ children, state, onStateChange }: TextFxDialogPro
           </div>
           
           <div className="grid w-full items-center gap-1.5">
-              <Label htmlFor="font-size-slider">Font Size: {state.fontSize}px</Label>
+              <Label htmlFor="font-size-slider">Font Size: {localState.fontSize}px</Label>
               <Slider 
                 id='font-size-slider'
-                value={[state.fontSize]}
+                value={[localState.fontSize]}
                 onValueChange={(v) => handleUpdate('fontSize', v[0])}
                 min={12}
                 max={200}
@@ -88,7 +101,7 @@ export function TextFxDialog({ children, state, onStateChange }: TextFxDialogPro
               <Label htmlFor="knockout-switch">Video Knockout Effect</Label>
               <Switch 
                 id="knockout-switch"
-                checked={state.isKnockout}
+                checked={localState.isKnockout}
                 onCheckedChange={(c) => handleUpdate('isKnockout', c)}
               />
           </div>
@@ -97,11 +110,21 @@ export function TextFxDialog({ children, state, onStateChange }: TextFxDialogPro
               <Label htmlFor="visible-switch">Show Text</Label>
               <Switch 
                 id="visible-switch"
-                checked={state.visible}
+                checked={localState.visible}
                 onCheckedChange={(c) => handleUpdate('visible', c)}
               />
           </div>
         </div>
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button type="button" variant="secondary">
+              Cancelar
+            </Button>
+          </DialogClose>
+          <DialogClose asChild>
+            <Button type="button" onClick={handleApply}>Aplicar</Button>
+          </DialogClose>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );
