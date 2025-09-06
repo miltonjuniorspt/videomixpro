@@ -3,15 +3,33 @@
 import { Card } from "./ui/card";
 import { Button } from "./ui/button";
 import { cn } from "@/lib/utils";
+import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
+import { Play, Trash2 } from "lucide-react";
 
 const Pad = ({ label }: { label: string }) => {
     return (
-        <Button 
-            variant="secondary"
-            className="aspect-square w-full h-full p-0 flex flex-col justify-end items-end rounded-lg bg-neutral-700 hover:bg-neutral-600 border-b-4 border-neutral-900 active:border-b-0 active:translate-y-1 transition-all duration-75"
-        >
-            <span className="text-xs font-mono text-neutral-400 p-2">{label}</span>
-        </Button>
+        <Popover>
+            <PopoverTrigger asChild>
+                <Button 
+                    variant="secondary"
+                    className="aspect-square w-full h-full p-0 flex flex-col justify-end items-end rounded-lg bg-neutral-700 hover:bg-neutral-600 border-b-4 border-neutral-900 active:border-b-0 active:translate-y-1 transition-all duration-75"
+                >
+                    <span className="text-xs font-mono text-neutral-400 p-2">{label}</span>
+                </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-auto p-2">
+                 <div className="flex gap-2">
+                    <Button variant="outline" size="sm">
+                        <Play className="mr-2 h-4 w-4" />
+                        Cue
+                    </Button>
+                    <Button variant="destructive" size="sm">
+                        <Trash2 className="mr-2 h-4 w-4" />
+                        Excluir
+                    </Button>
+                </div>
+            </PopoverContent>
+        </Popover>
     )
 }
 
