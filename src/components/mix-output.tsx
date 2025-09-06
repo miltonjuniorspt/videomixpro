@@ -199,7 +199,7 @@ export const MixOutput = forwardRef<HTMLCanvasElement, MixOutputProps>(({
                 ref={canvasRef}
                 width={1024}
                 height={768}
-                className="w-full h-full object-contain"
+                className="w-full h-full object-cover"
             />
 
             {!hasVideo && !activeSample &&(
