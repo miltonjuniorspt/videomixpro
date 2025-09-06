@@ -90,7 +90,7 @@ export const MixerControls: FC<MixerControlsProps> = ({
 
     return (
         <div className="flex flex-col gap-4 w-full items-center">
-            <div className="flex gap-6 items-center w-full max-w-4xl">
+            <div className="flex gap-6 items-center w-full">
                 <div className="flex flex-col items-center gap-1">
                     <Input 
                       type="number"
@@ -116,8 +116,8 @@ export const MixerControls: FC<MixerControlsProps> = ({
                     <AutomatedBpmDialog />
                 </div>
             </div>
-            <div className="w-full max-w-4xl grid grid-cols-[1fr_auto_1fr] items-start justify-center gap-8 pt-2">
-                <div className="w-full max-w-xs flex flex-col items-center gap-2">
+            <div className="w-full grid grid-cols-[1fr_auto] items-start justify-center gap-8 pt-2">
+                <div className="w-full flex flex-col items-center gap-2">
                     <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">CROSSFADER</Label>
                     <Slider 
                         value={[crossfader]} 
