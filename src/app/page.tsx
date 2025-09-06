@@ -40,7 +40,7 @@ export default function VideoMixProPage() {
     fontSize: 72,
     color: '#FFFFFF',
     isKnockout: true,
-    visible: true,
+    visible: false,
     position: { x: 50, y: 50 }
   });
 
