@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
-import { Music, Video, Bookmark, Play, Pause, Square } from 'lucide-react';
+import { Music, Video, Bookmark, Play, Pause, Square, Rewind } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 interface VideoChannelProps {
@@ -76,6 +76,15 @@ export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
             videoRef.current.currentTime = 0;
             setIsChannelPlaying(false);
             setCuePoint(0);
+        }
+    }
+
+    const handleRewind = () => {
+        if (videoRef.current) {
+            videoRef.current.currentTime = 0;
+            if (!isChannelPlaying) {
+                generateThumbnail(videoRef.current);
+            }
         }
     }
 
@@ -148,7 +157,7 @@ export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
                         </div>
                         <Slider value={[pitch]} onValueChange={v => setPitch(v[0])} max={16} min={-16} step={0.01} />
                     </div>
-                     <div className="grid grid-cols-3 gap-2">
+                     <div className="grid grid-cols-4 gap-2">
                         <Button variant="outline" onClick={handleSetCue}>
                             <Bookmark className="mr-2" /> Cue
                         </Button>
@@ -158,6 +167,9 @@ export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
                         </Button>
                         <Button variant="outline" onClick={handleStop}>
                             <Square className="mr-2" /> Stop
+                        </Button>
+                        <Button variant="outline" onClick={handleRewind}>
+                            <Rewind className="mr-2" /> Início
                         </Button>
                     </div>
                 </div>
