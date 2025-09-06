@@ -88,6 +88,7 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
     const [duration, setDuration] = useState(0);
     const [currentTime, setCurrentTime] = useState(0);
     const waveformContainerRef = useRef<HTMLDivElement>(null);
+    const [waveformPath, setWaveformPath] = useState('');
     const [originalBpm, setOriginalBpm] = useState<number | null>(null);
     const [displayedBpm, setDisplayedBpm] = useState<number | null>(null);
     const [isDetectingBpm, setIsDetectingBpm] = useState(false);
@@ -190,7 +191,6 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
         }
       },
       setEq: (eq: EqState) => {
-        const maxGain = 20;
         if(lowShelfNodeRef.current) lowShelfNodeRef.current.gain.value = eq.low;
         if(midPeakingNodeRef.current) midPeakingNodeRef.current.gain.value = eq.mid;
         if(highShelfNodeRef.current) highShelfNodeRef.current.gain.value = eq.high;
@@ -281,6 +281,53 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
         };
     }, [isSlowingToZero, pitchRange]);
 
+    const drawWaveform = async (file: File) => {
+        if (!audioContext) return;
+        const arrayBuffer = await file.arrayBuffer();
+        const audioBuffer = await audioContext.decodeAudioData(arrayBuffer.slice(0)); // slice to create a copy
+        
+        const peaks = getPeaks(audioBuffer);
+        const path = createWaveformPath(peaks, 300, 60);
+        setWaveformPath(path);
+    };
+
+    const getPeaks = (buffer: AudioBuffer) => {
+        const sampleSize = Math.floor(buffer.length / 300); // 300 points for the waveform
+        const peaks: number[] = [];
+        const channelData = buffer.getChannelData(0);
+
+        for (let i = 0; i < 300; i++) {
+            const start = i * sampleSize;
+            const end = start + sampleSize;
+            let max = 0;
+            for (let j = start; j < end; j++) {
+                const val = Math.abs(channelData[j]);
+                if (val > max) {
+                    max = val;
+                }
+            }
+            peaks.push(max);
+        }
+        return peaks;
+    };
+    
+    const createWaveformPath = (peaks: number[], width: number, height: number) => {
+        let path = `M 0 ${height / 2} `;
+        peaks.forEach((peak, index) => {
+            const x = (index / peaks.length) * width;
+            const y = peak * (height / 2);
+            path += `L ${x} ${height / 2 - y} `;
+        });
+        path += `L ${width} ${height/2} `;
+
+        for (let i = peaks.length - 1; i >= 0; i--) {
+            const x = (i / peaks.length) * width;
+            const y = peaks[i] * (height / 2);
+            path += `L ${x} ${height/2 + y} `;
+        }
+        path += 'Z';
+        return path;
+    };
 
     const handleVideoFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files ? e.target.files[0] : null;
@@ -292,6 +339,7 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
             onBpmDetected(null);
             handleBpmDetection(file);
             onStreamReady(null);
+            drawWaveform(file);
         }
     };
 
@@ -318,7 +366,11 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
 
 
     const handleAudioFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        setAudioFile(e.target.files ? e.target.files[0] : null);
+        const file = e.target.files ? e.target.files[0] : null;
+        if (file) {
+            setAudioFile(file);
+            drawWaveform(file);
+        }
     };
     
     const handlePlayPause = () => {
@@ -425,6 +477,8 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
         }
     }
 
+    const progressPercent = duration > 0 ? (currentTime / duration) * 100 : 0;
+
     return (
         <Card className={cn("flex flex-col shadow-lg", className)}>
             <CardHeader className="flex-row items-center justify-between p-4 space-y-0">
@@ -485,6 +539,24 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
                         <Button variant={cuePoints.voice !== null ? "default" : "outline"} size="sm" onClick={() => handleCuePointClick('voice')} onContextMenu={(e) => handleCuePointRightClick('voice', e)}>Voice</Button>
                         <Button variant={cuePoints.break !== null ? "default" : "outline"} size="sm" onClick={() => handleCuePointClick('break')} onContextMenu={(e) => handleCuePointRightClick('break', e)}>Break</Button>
                     </div>
+
+                    <div 
+                        ref={waveformContainerRef}
+                        onClick={handleWaveformClick}
+                        className="relative w-full h-[60px] bg-muted/50 rounded cursor-pointer overflow-hidden"
+                    >
+                        <svg width="100%" height="100%" viewBox="0 0 300 60" preserveAspectRatio="none">
+                            <path d={waveformPath} fill="hsl(var(--muted-foreground))" fillOpacity="0.5"/>
+                            <path d={waveformPath} fill="hsl(var(--primary))" clipPath={`inset(0 ${100-progressPercent}% 0 0)`}/>
+                        </svg>
+                        <div className="absolute top-0 left-0 h-full w-px bg-red-500" style={{ transform: `translateX(${progressPercent}%)` }}></div>
+                         {Object.values(cuePoints).map((cue, index) => 
+                            cue !== null && (
+                                <div key={index} className="absolute top-0 h-full w-0.5 bg-blue-400" style={{ left: `${(cue / duration) * 100}%` }}></div>
+                            )
+                        )}
+                    </div>
+                    
                     <div className="grid grid-cols-3 gap-2">
                         <Button variant="outline" onClick={handlePlayPause}>
                             {isChannelPlaying ? <Pause className="mr-2" /> : <Play className="mr-2" />}
@@ -496,19 +568,6 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
                         <Button variant="outline" onClick={handleRewind}>
                             <Rewind className="mr-2" /> Start
                         </Button>
-                    </div>
-
-                    <div 
-                        className="relative w-full h-2 bg-muted/50 rounded-full cursor-pointer overflow-hidden" 
-                        ref={waveformContainerRef} 
-                        onClick={handleWaveformClick}
-                    >
-                        <div className="absolute top-0 left-0 h-full bg-primary" style={{ width: `${(currentTime / duration) * 100}%` }}></div>
-                        {Object.values(cuePoints).map((cue, index) => 
-                            cue !== null && (
-                                <div key={index} className="absolute top-0 h-full w-0.5 bg-blue-400" style={{ left: `${(cue / duration) * 100}%` }}></div>
-                            )
-                        )}
                     </div>
                     
                     <div className="grid gap-2">
