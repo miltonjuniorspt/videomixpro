@@ -208,8 +208,6 @@ export default function VideoMixProPage() {
                 <MainControls 
                     isPlaying={isPlaying} 
                     onPlayPauseToggle={() => setIsPlaying(!isPlaying)}
-                    isRecording={isRecording}
-                    onRecToggle={handleToggleRecording}
                 />
             </div>
             <div className="flex justify-center">
@@ -227,6 +225,8 @@ export default function VideoMixProPage() {
                     onCinemaModeChange={setCinemaMode}
                     textFxState={textFxState}
                     onTextFxChange={setTextFxState}
+                    isRecording={isRecording}
+                    onRecToggle={handleToggleRecording}
                 />
             </div>
             <div className="flex justify-end">

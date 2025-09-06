@@ -4,14 +4,16 @@ import type { FC } from 'react';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
-import { GitMerge } from 'lucide-react';
+import { GitMerge, Radio } from 'lucide-react';
 import { AutomatedMixingDialog } from './automated-mixing-dialog';
 import { AutomatedBpmDialog } from './automated-bpm-dialog';
 import { Slider } from './ui/slider';
 import { Input } from './ui/input';
 import type { TextFxState } from './text-overlay';
-import { VideoFxPopover, type VideoTransitionType } from './video-fx-popover';
+import { VideoFxPopover } from './video-fx-popover';
 import { TextFxPopover } from './text-fx-popover';
+import { cn } from '@/lib/utils';
+
 
 interface MixerControlsProps {
   bpm: number;
@@ -27,6 +29,8 @@ interface MixerControlsProps {
   onCinemaModeChange: (value: boolean) => void;
   textFxState: TextFxState;
   onTextFxChange: (state: TextFxState) => void;
+  isRecording: boolean;
+  onRecToggle: () => void;
 }
 
 export const MixerControls: FC<MixerControlsProps> = ({ 
@@ -42,7 +46,9 @@ export const MixerControls: FC<MixerControlsProps> = ({
     cinemaMode,
     onCinemaModeChange,
     textFxState,
-    onTextFxChange
+    onTextFxChange,
+    isRecording,
+    onRecToggle
 }) => {
     return (
         <div className="flex flex-col gap-4 w-full max-w-4xl items-center">
@@ -90,6 +96,17 @@ export const MixerControls: FC<MixerControlsProps> = ({
                     textFxState={textFxState}
                     onTextFxChange={onTextFxChange}
                 />
+                 <Button 
+                    size="default" 
+                    variant="destructive"
+                    className={cn(
+                        "w-24 h-10 rounded-md",
+                        !isRecording && "bg-muted-foreground hover:bg-destructive/90"
+                    )}
+                    onClick={onRecToggle}
+                    >
+                    <Radio className="mr-2 h-4 w-4" /> REC
+                </Button>
             </div>
         </div>
     );
