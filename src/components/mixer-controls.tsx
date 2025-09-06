@@ -55,13 +55,6 @@ export const MixerControls: FC<MixerControlsProps> = ({
 }) => {
     return (
         <div className="flex flex-col gap-4 w-full max-w-4xl items-center">
-            <div className="flex gap-6 items-center w-full justify-center">
-                <Button variant="outline" onClick={onSyncBpm}><GitMerge className="mr-2 h-4 w-4"/> Sync BPM</Button>
-                <div className="flex items-center gap-2 border-l border-border pl-4">
-                    <AutomatedMixingDialog />
-                    <AutomatedBpmDialog />
-                </div>
-            </div>
             <div className="w-full flex flex-col items-center gap-2">
                 <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">CROSSFADER</Label>
                 <Slider 
@@ -72,20 +65,30 @@ export const MixerControls: FC<MixerControlsProps> = ({
                 />
             </div>
              <div className="w-full flex justify-between items-center gap-4 pt-2">
-                <div className="flex items-center gap-4 w-[350px]">
-                     <div className="flex flex-col items-center gap-1">
-                        <Input 
-                        type="number"
-                        value={bpm.toFixed(2)}
-                        onChange={(e) => onBpmChange(parseFloat(e.target.value))}
-                        className="w-28 text-3xl font-bold font-mono tracking-tighter text-primary bg-transparent border-none text-center h-auto p-0"
-                        />
-                        <div className="text-xs font-semibold text-muted-foreground">BPM</div>
+                <div className="flex items-center gap-4 w-[450px]">
+                     <Button variant="outline" onClick={onSyncBpm}><GitMerge className="mr-2 h-4 w-4"/> Sync</Button>
+                     <div className="flex items-center gap-2">
+                        <AutomatedMixingDialog />
+                        <AutomatedBpmDialog />
                     </div>
-                    <div className="flex items-center space-x-2">
-                        <Switch id="master-tempo" checked={masterTempo} onCheckedChange={onMasterTempoChange} />
-                        <Label htmlFor="master-tempo" className="text-xs">Master Tempo</Label>
+                     <div className="flex items-center gap-2 border-l border-border pl-4">
+                        <div className="flex flex-col items-center gap-1">
+                            <Input 
+                            type="number"
+                            value={bpm.toFixed(2)}
+                            onChange={(e) => onBpmChange(parseFloat(e.target.value))}
+                            className="w-28 text-3xl font-bold font-mono tracking-tighter text-primary bg-transparent border-none text-center h-auto p-0"
+                            />
+                            <div className="text-xs font-semibold text-muted-foreground">BPM</div>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                            <Switch id="master-tempo" checked={masterTempo} onCheckedChange={onMasterTempoChange} />
+                            <Label htmlFor="master-tempo" className="text-xs">Master</Label>
+                        </div>
                     </div>
+                </div>
+
+                <div className="flex items-center justify-center">
                     <Tabs value={viewMode} onValueChange={(v) => onViewModeChange(v as any)} className="w-[150px]">
                         <TabsList className="grid w-full grid-cols-2 h-10">
                             <TabsTrigger value="mixer">Mixer</TabsTrigger>
@@ -93,8 +96,8 @@ export const MixerControls: FC<MixerControlsProps> = ({
                         </TabsList>
                     </Tabs>
                 </div>
-
-                <div className="flex items-center justify-center gap-2">
+                
+                 <div className="flex items-center justify-end w-[250px] gap-2">
                     <VideoFxPopover 
                         videoTransition={videoTransition}
                         onVideoTransitionChange={onVideoTransitionChange}
@@ -103,9 +106,6 @@ export const MixerControls: FC<MixerControlsProps> = ({
                         textFxState={textFxState}
                         onTextFxChange={onTextFxChange}
                     />
-                </div>
-                
-                 <div className="flex items-center justify-end w-[150px]">
                     <Button 
                         size="default" 
                         variant="destructive"
