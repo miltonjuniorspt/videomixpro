@@ -4,7 +4,7 @@ import type { FC } from 'react';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
-import { GitMerge, Loader2, Radio } from 'lucide-react';
+import { GitMerge, Loader2, Radio, Play, Pause } from 'lucide-react';
 import { AutomatedMixingDialog } from './automated-mixing-dialog';
 import { AutomatedBpmDialog } from './automated-bpm-dialog';
 import { Slider } from './ui/slider';
@@ -17,6 +17,8 @@ import { Tabs, TabsList, TabsTrigger } from './ui/tabs';
 
 
 interface MixerControlsProps {
+  isPlaying: boolean;
+  onPlayPauseToggle: () => void;
   bpm: number;
   onBpmChange: (value: number) => void;
   masterTempo: boolean;
@@ -36,6 +38,8 @@ interface MixerControlsProps {
 }
 
 export const MixerControls: FC<MixerControlsProps> = ({ 
+    isPlaying,
+    onPlayPauseToggle,
     bpm, 
     onBpmChange,
     masterTempo, 
@@ -65,7 +69,10 @@ export const MixerControls: FC<MixerControlsProps> = ({
                 />
             </div>
              <div className="w-full flex justify-between items-center gap-4 pt-2">
-                <div className="flex items-center gap-2">
+                 <div className="flex items-center gap-2">
+                    <Button size="lg" onClick={onPlayPauseToggle} className="w-16 h-16 rounded-full text-2xl">
+                        {isPlaying ? <Pause className="w-8 h-8" /> : <Play className="w-8 h-8 ml-1" />}
+                    </Button>
                     <Button 
                         size="default" 
                         variant="destructive"
@@ -82,29 +89,28 @@ export const MixerControls: FC<MixerControlsProps> = ({
                      <Button variant="outline" onClick={onSyncBpm}><GitMerge className="mr-2 h-4 w-4"/> Sync</Button>
                 </div>
                 
-                <div className="flex items-center gap-4">
-                    <div className="flex items-center gap-2">
-                        <AutomatedMixingDialog />
-                        <AutomatedBpmDialog />
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <div className="flex flex-col items-center gap-1">
-                            <Input 
-                            type="number"
-                            value={bpm.toFixed(2)}
-                            onChange={(e) => onBpmChange(parseFloat(e.target.value))}
-                            className="w-28 text-3xl font-bold font-mono tracking-tighter text-primary bg-transparent border-none text-center h-auto p-0"
-                            />
-                            <div className="text-xs font-semibold text-muted-foreground">BPM</div>
-                        </div>
-                        <div className="flex items-center space-x-2">
-                            <Switch id="master-tempo" checked={masterTempo} onCheckedChange={onMasterTempoChange} />
-                            <Label htmlFor="master-tempo" className="text-xs">Master</Label>
-                        </div>
-                    </div>
-                </div>
-                
                  <div className="flex items-center justify-end gap-4">
+                    <div className="flex items-center gap-4">
+                        <div className="flex items-center gap-2">
+                            <AutomatedMixingDialog />
+                            <AutomatedBpmDialog />
+                        </div>
+                        <div className="flex items-center gap-2">
+                            <div className="flex flex-col items-center gap-1">
+                                <Input 
+                                type="number"
+                                value={bpm.toFixed(2)}
+                                onChange={(e) => onBpmChange(parseFloat(e.target.value))}
+                                className="w-28 text-3xl font-bold font-mono tracking-tighter text-primary bg-transparent border-none text-center h-auto p-0"
+                                />
+                                <div className="text-xs font-semibold text-muted-foreground">BPM</div>
+                            </div>
+                            <div className="flex items-center space-x-2">
+                                <Switch id="master-tempo" checked={masterTempo} onCheckedChange={onMasterTempoChange} />
+                                <Label htmlFor="master-tempo" className="text-xs">Master</Label>
+                            </div>
+                        </div>
+                    </div>
                     <div className="flex items-center justify-center">
                         <Tabs value={viewMode} onValueChange={(v) => onViewModeChange(v as any)} className="w-[150px]">
                             <TabsList className="grid w-full grid-cols-2 h-10">

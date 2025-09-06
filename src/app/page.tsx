@@ -3,7 +3,6 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { Header } from '@/components/layout/header';
 import { VideoChannel, type VideoChannelHandle } from '@/components/video-channel';
-import { MainControls } from '@/components/main-controls';
 import { MixerControls } from '@/components/mixer-controls';
 import { ChannelMixer } from '@/components/channel-mixer';
 import { MpcSampler, type Sample } from '@/components/mpc-sampler';
@@ -261,6 +260,11 @@ export default function VideoMixProPage() {
         return;
       }
       
+      if (event.code === 'Space') {
+        event.preventDefault();
+        setIsPlaying(p => !p);
+      }
+      
       if (event.key.toLowerCase() === 'r') {
         event.preventDefault();
         handleToggleRecording();
@@ -442,13 +446,12 @@ export default function VideoMixProPage() {
       <footer className="bg-card/70 border-t border-border backdrop-blur-sm">
         <div className="grid grid-cols-3 items-center p-4 max-w-7xl mx-auto">
             <div className="flex justify-start">
-                <MainControls 
-                    isPlaying={isPlaying} 
-                    onPlayPauseToggle={() => setIsPlaying(!isPlaying)}
-                />
+               
             </div>
             <div className="flex justify-center">
                  <MixerControls 
+                    isPlaying={isPlaying}
+                    onPlayPauseToggle={() => setIsPlaying(!isPlaying)}
                     bpm={bpm} 
                     onBpmChange={setBpm}
                     masterTempo={masterTempo} 
