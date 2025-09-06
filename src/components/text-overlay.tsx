@@ -37,28 +37,22 @@ export function TextOverlay({ state }: TextOverlayProps) {
         transform: 'translate(-50%, -50%)',
     };
 
-    // This is a trick: the background is the video behind this overlay.
-    // It works because the parent of TextOverlay is the video output div.
-    // The video output has overflow:hidden so this div gets clipped by it.
-    // We set the background of this div to be fixed, so it picks up whatever is "behind" it at its position on the screen.
-    // This creates the knockout effect.
-    const knockoutStyles: React.CSSProperties = state.isKnockout ? {
-        backgroundAttachment: 'fixed',
-        backgroundSize: 'cover',
-        WebkitBackgroundClip: 'text',
-        backgroundClip: 'text',
-    } : {};
-
     return (
          <div 
-            className="absolute inset-0 pointer-events-none z-20 flex items-center justify-center overflow-hidden"
+            className="absolute inset-0 pointer-events-none z-20"
+            style={{
+                ...textStyles,
+                mixBlendMode: state.isKnockout ? 'difference' : 'normal',
+            }}
          >
             <div
-                style={{ ...textStyles, ...knockoutStyles }}
                 className={cn(
-                    "absolute font-bold uppercase text-center w-full break-words",
-                    state.isKnockout ? 'text-transparent' : 'text-white'
+                    "absolute inset-0 font-bold uppercase text-center w-full break-words flex items-center justify-center",
+                    state.isKnockout ? 'text-white' : 'text-white',
                 )}
+                style={{
+                    textShadow: state.isKnockout ? 'none' : '0px 0px 5px rgba(0,0,0,0.7)',
+                }}
             >
                 {state.text}
             </div>
