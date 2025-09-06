@@ -88,7 +88,7 @@ export const MixerControls: FC<MixerControlsProps> = ({
     ];
 
     return (
-        <div className="flex flex-col gap-4 w-full max-w-4xl items-center">
+        <div className="flex flex-col gap-4 w-full items-center">
             <div className="flex gap-6 items-center w-full">
                 <div className="flex flex-col items-center gap-1">
                     <Input 
