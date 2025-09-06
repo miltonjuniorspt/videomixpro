@@ -6,6 +6,7 @@ import { Card } from "./ui/card";
 import { Button } from "./ui/button";
 import { Headphones } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Knob } from "./knob";
 
 type EqState = { high: number; mid: number; low: number };
 
@@ -22,45 +23,11 @@ interface ChannelMixerProps {
     setGain1: (val: number) => void;
     gain2: number;
     setGain2: (val: number) => void;
-    filter1: number;
-    setFilter1: (val: number) => void;
-    filter2: number;
-    setFilter2: (val: number) => void;
     cue1: boolean;
     setCue1: (val: boolean) => void;
     cue2: boolean;
     setCue2: (val: boolean) => void;
 }
-
-const Knob = ({ label, value, onChange, min = -100, max = 100 }: { label: string; value: number; onChange: (v: number) => void, min?: number, max?:number }) => {
-    const rotation = (value - min) / (max - min) * 270 - 135; // Map value to -135 to 135 degrees
-
-    return (
-        <div className="flex flex-col items-center gap-2">
-            <div className="relative w-14 h-14">
-                 <Slider
-                    value={[value]}
-                    onValueChange={(v) => onChange(v[0])}
-                    max={max}
-                    min={min}
-                    step={1}
-                    className="w-14 h-14 opacity-0 cursor-pointer absolute inset-0 z-10"
-                />
-                 <div className="w-14 h-14 rounded-full bg-neutral-900 border-2 border-neutral-800 flex items-center justify-center shadow-inner shadow-black/50 absolute inset-0">
-                    <div 
-                        className="w-12 h-12 rounded-full bg-gradient-to-b from-neutral-700 to-neutral-800 shadow-md relative"
-                        style={{ transform: `rotate(${rotation}deg)` }}
-                    >
-                         <div 
-                            className="absolute top-0 left-1/2 -ml-px h-4 w-px bg-primary/80 shadow-[0_0_2px_hsl(var(--primary))]"
-                        ></div>
-                    </div>
-                </div>
-            </div>
-            <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{label}</Label>
-        </div>
-    );
-};
 
 const VUBar = ({ level, crossfaderPosition }: { level: number; crossfaderPosition: 'left' | 'right' }) => {
     // This is a simplified VU meter logic. In a real app, you'd analyze the audio stream.
@@ -108,7 +75,6 @@ export function ChannelMixer({
     volume1, setVolume1, volume2, setVolume2, 
     eq1, setEq1, eq2, setEq2,
     gain1, setGain1, gain2, setGain2,
-    filter1, setFilter1, filter2, setFilter2,
     cue1, setCue1, cue2, setCue2
 }: ChannelMixerProps) {
     return (
@@ -152,12 +118,6 @@ export function ChannelMixer({
                     <Knob label="LOW" value={eq2.low} onChange={(v) => setEq2({...eq2, low: v})} />
                 </div>
             </div>
-            <div className="grid grid-cols-[1fr_auto_1fr] mt-4 gap-4 items-center">
-                <Knob label="FILTER" value={filter1} onChange={setFilter1} />
-                <div className="w-24"></div>
-                <Knob label="FILTER" value={filter2} onChange={setFilter2} />
-            </div>
-
         </Card>
     );
 }

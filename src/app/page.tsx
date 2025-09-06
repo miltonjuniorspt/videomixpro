@@ -103,10 +103,6 @@ export default function VideoMixProPage() {
                 setGain1={setGain1}
                 gain2={gain2}
                 setGain2={setGain2}
-                filter1={filter1}
-                setFilter1={setFilter1}
-                filter2={filter2}
-                setFilter2={setFilter2}
                 cue1={cue1}
                 setCue1={setCue1}
                 cue2={cue2}
@@ -116,16 +112,25 @@ export default function VideoMixProPage() {
         <VideoChannel ref={channel2Ref} id="2" onStreamReady={setStream2} />
       </main>
       <footer className="bg-card/70 border-t border-border backdrop-blur-sm">
-        <div className="p-4 space-y-4">
-            <div className="max-w-7xl mx-auto flex flex-col md:flex-row gap-6 items-center justify-between">
+        <div className="grid grid-cols-3 items-center p-4 max-w-7xl mx-auto">
+            <div className="flex justify-start">
                 <MainControls isPlaying={isPlaying} onPlayPauseToggle={() => setIsPlaying(!isPlaying)} />
-                <MixerControls 
+            </div>
+            <div className="flex justify-center">
+                 <MixerControls 
                     bpm={bpm} 
                     masterTempo={masterTempo} 
                     onMasterTempoChange={setMasterTempo} 
                     crossfader={crossfader}
                     onCrossfaderChange={setCrossfader}
+                    filter1={filter1}
+                    setFilter1={setFilter1}
+                    filter2={filter2}
+                    setFilter2={setFilter2}
                 />
+            </div>
+            <div className="flex justify-end">
+                {/* Placeholder for right side controls if needed */}
             </div>
         </div>
       </footer>
