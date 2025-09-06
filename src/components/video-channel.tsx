@@ -388,7 +388,6 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
                             }}
                             onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
                             className="w-full h-full object-contain rounded-md"
-                            muted // Mute the channel video to avoid double audio with MixOutput
                         />
                     ) : (
                         <Video className="w-12 h-12 text-muted-foreground" />
@@ -449,6 +448,7 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
                                     <RotateCcw className="h-3 w-3" />
                                     <span className="sr-only">Reset Pitch</span>
                                 </Button>
+
                                 <Button variant="ghost" size="icon" className="h-6 w-6" onClick={handleSlowResetPitch} disabled={isSlowingToZero || pitch === 0}>
                                     <Timer className="h-3 w-3" />
                                     <span className="sr-only">Slow Reset Pitch</span>
