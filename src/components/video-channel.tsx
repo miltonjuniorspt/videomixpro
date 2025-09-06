@@ -54,6 +54,12 @@ export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
     const [bpm, setBpm] = useState<number | null>(null);
     const [isDetectingBpm, setIsDetectingBpm] = useState(false);
 
+    useEffect(() => {
+        if (videoRef.current) {
+            videoRef.current.playbackRate = 1 + (pitch / 100);
+        }
+    }, [pitch]);
+
     const handleVideoFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files ? e.target.files[0] : null;
         if (file) {
