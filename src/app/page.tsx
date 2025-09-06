@@ -6,7 +6,7 @@ import { VideoChannel, type VideoChannelHandle } from '@/components/video-channe
 import { MainControls } from '@/components/main-controls';
 import { MixerControls } from '@/components/mixer-controls';
 import { ChannelMixer } from '@/components/channel-mixer';
-import { MpcSampler } from '@/components/mpc-sampler';
+import { MpcSampler, type Sample } from '@/components/mpc-sampler';
 import { MixOutput } from '@/components/mix-output';
 import type { TextFxState } from '@/components/text-overlay';
 import { useToast } from '@/hooks/use-toast';
@@ -59,6 +59,10 @@ export default function VideoMixProPage() {
   // Audio Context
   const audioContextRef = useRef<AudioContext | null>(null);
   const mediaStreamDestinationRef = useRef<MediaStreamAudioDestinationNode | null>(null);
+  
+  // MPC Sampler State
+  const [samples, setSamples] = useState<Record<string, Sample>>({});
+  const [armedChannel, setArmedChannel] = useState<'1' | '2' | null>(null);
 
   useEffect(() => {
     // Initialize the master AudioContext
@@ -243,6 +247,51 @@ export default function VideoMixProPage() {
   }, [handleToggleRecording]);
 
 
+  const handleSetSample = (padId: string) => {
+    if (!armedChannel) {
+        toast({ variant: 'destructive', title: 'Nenhum canal armado', description: 'Clique em "ARM" em um canal para definir um sample.' });
+        return;
+    }
+    
+    const channelRef = armedChannel === '1' ? channel1Ref : channel2Ref;
+    const currentTime = channelRef.current?.getCurrentTime();
+
+    if (typeof currentTime !== 'number') {
+        toast({ variant: 'destructive', title: 'Vídeo não carregado', description: `Carregue um vídeo no canal ${armedChannel} primeiro.` });
+        return;
+    }
+
+    setSamples(prev => ({
+        ...prev,
+        [padId]: { channelId: armedChannel, cueTime: currentTime }
+    }));
+
+    toast({ title: 'Sample Definido!', description: `${padId} atribuído ao canal ${armedChannel} em ${currentTime.toFixed(2)}s.`});
+  };
+
+  const handleTriggerSample = (padId: string) => {
+      const sample = samples[padId];
+      if (!sample) return;
+
+      const channelRef = sample.channelId === '1' ? channel1Ref : channel2Ref;
+      channelRef.current?.seekTo(sample.cueTime);
+      channelRef.current?.play();
+  };
+
+  const handleClearSample = (padId: string) => {
+      setSamples(prev => {
+          const newSamples = {...prev};
+          delete newSamples[padId];
+          return newSamples;
+      });
+      toast({ title: 'Sample Limpo', description: `${padId} está agora vazio.`});
+  }
+
+  const handleToggleArm = (channelId: '1' | '2') => {
+      setArmedChannel(prev => prev === channelId ? null : channelId);
+  }
+
+
   return (
     <div className="flex flex-col h-screen bg-background text-foreground font-body antialiased">
       <Header />
@@ -253,6 +302,8 @@ export default function VideoMixProPage() {
           onStreamReady={setStream1} 
           onBpmDetected={setOriginalBpm1}
           audioContext={audioContextRef.current}
+          isArmed={armedChannel === '1'}
+          onArmToggle={() => handleToggleArm('1')}
         />
         <div className="flex flex-col gap-4 items-center h-full">
             <div className="relative w-full">
@@ -286,7 +337,12 @@ export default function VideoMixProPage() {
                   setCue2={setCue2}
               />
             ) : (
-              <MpcSampler />
+              <MpcSampler 
+                samples={samples}
+                onSetSample={handleSetSample}
+                onTriggerSample={handleTriggerSample}
+                onClearSample={handleClearSample}
+              />
             )}
         </div>
         <VideoChannel 
@@ -295,6 +351,8 @@ export default function VideoMixProPage() {
           onStreamReady={setStream2} 
           onBpmDetected={setOriginalBpm2}
           audioContext={audioContextRef.current} 
+          isArmed={armedChannel === '2'}
+          onArmToggle={() => handleToggleArm('2')}
         />
       </main>
       <footer className="bg-card/70 border-t border-border backdrop-blur-sm">
