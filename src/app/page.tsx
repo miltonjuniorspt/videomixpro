@@ -10,6 +10,7 @@ import { MpcSampler, type Sample } from '@/components/mpc-sampler';
 import { MixOutput } from '@/components/mix-output';
 import type { TextFxState } from '@/components/text-overlay';
 import { useToast } from '@/hooks/use-toast';
+import type { VideoTransitionType } from '@/components/mixer-controls';
 
 export default function VideoMixProPage() {
   const [isPlaying, setIsPlaying] = useState(false);
@@ -284,6 +285,9 @@ export default function VideoMixProPage() {
 
       channelRef.current?.seekTo(sample.cueTime);
       channelRef.current?.play();
+      setTimeout(() => {
+        channelRef.current?.pause();
+      }, 4000);
   };
 
   const handleClearSample = (padId: string) => {
@@ -349,7 +353,7 @@ export default function VideoMixProPage() {
         </div>
         <VideoChannel 
           ref={channel2Ref} 
-          id="2" 
+          id="2"
           onStreamReady={setStream2} 
           onBpmDetected={setOriginalBpm2}
           audioContext={audioContextRef.current} 
