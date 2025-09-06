@@ -10,7 +10,6 @@ import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
 import { Music, Video, Play, Pause, Square, Rewind, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { detectFirstBeat } from '@/ai/flows/detect-first-beat';
 
 interface VideoChannelProps {
   id: string;
@@ -19,18 +18,10 @@ interface VideoChannelProps {
 
 type CuePoints = {
   intro: number | null;
+  beat: number | null;
   voice: number | null;
   break: number | null;
 };
-
-function fileToDataUri(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result as string);
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
-  });
-}
 
 export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
     const [videoFile, setVideoFile] = useState<File | null>(null);
@@ -41,9 +32,7 @@ export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
     const videoRef = useRef<HTMLVideoElement>(null);
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const { toast } = useToast();
-    const [isDetectingBeat, setIsDetectingBeat] = useState(false);
-    const [firstBeatTime, setFirstBeatTime] = useState<number | null>(null);
-    const [cuePoints, setCuePoints] = useState<CuePoints>({ intro: null, voice: null, break: null });
+    const [cuePoints, setCuePoints] = useState<CuePoints>({ intro: null, beat: null, voice: null, break: null });
     const [duration, setDuration] = useState(0);
     const [currentTime, setCurrentTime] = useState(0);
     const waveformContainerRef = useRef<HTMLDivElement>(null);
@@ -52,8 +41,7 @@ export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
         const file = e.target.files ? e.target.files[0] : null;
         setVideoFile(file);
         // Reset cue points when a new video is loaded
-        setFirstBeatTime(null);
-        setCuePoints({ intro: null, voice: null, break: null });
+        setCuePoints({ intro: null, beat: null, voice: null, break: null });
     };
 
     const handleAudioFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -122,63 +110,6 @@ export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
         }
     };
 
-
-    const handleBeatClick = async (e: React.MouseEvent<HTMLButtonElement>) => {
-      const video = videoRef.current;
-      if (!video) return;
-
-      if (e.altKey) {
-            setFirstBeatTime(null);
-            toast({ title: `Ponto "Beat" apagado.` });
-            return;
-      }
-
-      if (firstBeatTime !== null) {
-          video.currentTime = firstBeatTime;
-          if (!isChannelPlaying) {
-            video.play();
-            setIsChannelPlaying(true);
-          }
-          return;
-      }
-
-      if (!videoFile) {
-        toast({
-          variant: "destructive",
-          title: "Sem Vídeo",
-          description: "Por favor, carregue um vídeo primeiro.",
-        });
-        return;
-      }
-      
-      setIsDetectingBeat(true);
-      try {
-        const videoDataUri = await fileToDataUri(videoFile);
-        const result = await detectFirstBeat({ videoDataUri });
-        const beatTime = result.beatTimestamp;
-
-        setFirstBeatTime(beatTime);
-        toast({
-          title: "Batida Detectada!",
-          description: `Primeira batida encontrada em ${beatTime.toFixed(2)}s.`,
-        });
-
-        video.currentTime = beatTime;
-        video.play();
-        setIsChannelPlaying(true);
-
-      } catch (error) {
-        console.error(error);
-        toast({
-          variant: "destructive",
-          title: "Detecção de Batida Falhou",
-          description: "Não foi possível analisar o vídeo. Tente novamente.",
-        });
-      } finally {
-        setIsDetectingBeat(false);
-      }
-    };
-    
     const handleWaveformClick = (e: React.MouseEvent<HTMLDivElement>) => {
         const video = videoRef.current;
         const waveform = waveformContainerRef.current;
@@ -268,9 +199,7 @@ export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
                     )}
                     <div className="grid grid-cols-4 gap-2">
                         <Button variant={cuePoints.intro !== null ? "default" : "outline"} size="sm" onClick={(e) => handleCuePointClick('intro', e)}>Intro</Button>
-                        <Button variant={firstBeatTime !== null ? "default" : "outline"} size="sm" onClick={handleBeatClick} disabled={isDetectingBeat}>
-                          {isDetectingBeat ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Beat'}
-                        </Button>
+                        <Button variant={cuePoints.beat !== null ? "default" : "outline"} size="sm" onClick={(e) => handleCuePointClick('beat', e)}>Beat</Button>
                         <Button variant={cuePoints.voice !== null ? "default" : "outline"} size="sm" onClick={(e) => handleCuePointClick('voice', e)}>Voice</Button>
                         <Button variant={cuePoints.break !== null ? "default" : "outline"} size="sm" onClick={(e) => handleCuePointClick('break', e)}>Break</Button>
                     </div>
@@ -301,7 +230,7 @@ export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
                         <div className="absolute top-0 left-0 h-full bg-primary/40" style={{ width: `${(currentTime / duration) * 100}%` }}></div>
                         <div className="absolute top-0 left-0 h-full w-0.5 bg-red-500" style={{ left: `${(currentTime / duration) * 100}%` }}></div>
                         
-                        {[cuePoints.intro, firstBeatTime, cuePoints.voice, cuePoints.break].map((cue, index) => 
+                        {Object.values(cuePoints).map((cue, index) => 
                             cue !== null && (
                                 <div key={index} className="absolute top-0 h-full w-0.5 bg-blue-400" style={{ left: `${(cue / duration) * 100}%` }}></div>
                             )
