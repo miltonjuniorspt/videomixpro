@@ -93,7 +93,7 @@ export const MixerControls: FC<MixerControlsProps> = ({
         {
           id: 'video-fx',
           content: (
-            <Card className="p-3 bg-card/50 h-full flex flex-col">
+            <>
               <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground px-1">VIDEO FX</Label>
               <ScrollArea className="flex-grow mt-2">
                 <div className="grid grid-cols-6 gap-1 pr-4">
@@ -111,27 +111,27 @@ export const MixerControls: FC<MixerControlsProps> = ({
                   ))}
                 </div>
               </ScrollArea>
-            </Card>
+            </>
           ),
         },
         {
           id: 'text-fx',
           content: (
-            <Card className="p-3 bg-card/50 h-full flex flex-col">
+            <>
               <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground px-1">TEXT FX</Label>
               <ScrollArea className="flex-grow mt-2">
                 <div className="pr-4">
                     <TextFxControls state={textFxState} onStateChange={onTextFxChange} />
                 </div>
               </ScrollArea>
-            </Card>
+            </>
           ),
         },
       ];
 
     return (
         <div className="flex flex-col gap-4 w-full items-center">
-            <div className="flex gap-6 items-center w-full">
+            <div className="flex gap-6 items-center w-full justify-center">
                 <div className="flex flex-col items-center gap-1">
                     <Input 
                       type="number"
@@ -158,12 +158,12 @@ export const MixerControls: FC<MixerControlsProps> = ({
                 </div>
             </div>
             <div className="w-full grid grid-cols-[auto_1fr] items-start justify-center gap-8 pt-2">
-                 <div className="w-full flex flex-col items-center gap-2">
+                 <div className="w-full max-w-xs flex flex-col items-center gap-2">
                      <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">CROSSFADER</Label>
                      <Slider 
                         value={[crossfader]} 
                         onValueChange={(v) => onCrossfaderChange(v[0])} 
-                        className="w-full max-w-xs"
+                        className="w-full"
                         thumbClassName="h-5 w-3 rounded-none bg-neutral-500 border-neutral-400"
                     />
                 </div>

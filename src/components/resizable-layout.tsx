@@ -40,14 +40,12 @@ export function ResizableLayout({ panels }: ResizableLayoutProps) {
     }
   };
   
-  const [layout, setLayout] = useState(getInitialLayout);
+  const [layout, setLayout] = useState(defaultLayout);
 
   useEffect(() => {
+    setLayout(getInitialLayout());
     setIsMounted(true);
-    // setLayout is already initialized with localStorage, 
-    // but we could force a re-read here if needed.
-    // setLayout(getInitialLayout()); 
-  }, []);
+  }, []); 
 
   const handleLayoutChange = (newLayout: RGL.Layout[]) => {
     try {
@@ -59,7 +57,11 @@ export function ResizableLayout({ panels }: ResizableLayoutProps) {
   };
 
   if (!isMounted) {
-    return null; 
+    // Renderiza um placeholder ou nada no servidor para evitar o erro de hidratação.
+    // O layout completo será renderizado no cliente.
+    return (
+        <div className="w-full h-[180px]"></div> // Altura aproximada do componente para evitar pulos no layout
+    );
   }
 
   return (
@@ -69,11 +71,12 @@ export function ResizableLayout({ panels }: ResizableLayoutProps) {
       cols={12}
       rowHeight={30}
       draggableHandle=".react-grid-drag-handle"
+      className="w-full"
     >
       {panels.map((panel) => (
-        <div key={panel.id} className="group flex flex-col">
-            <div className="react-grid-drag-handle cursor-move h-2 w-full"></div>
-            <div className="flex-grow h-full overflow-hidden">
+        <div key={panel.id} className="group flex flex-col bg-card/50 rounded-lg">
+            <div className="react-grid-drag-handle cursor-move h-4 w-full flex-shrink-0"></div>
+            <div className="flex-grow overflow-hidden px-1 pb-1">
                 {panel.content}
             </div>
         </div>
