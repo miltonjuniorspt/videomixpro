@@ -70,9 +70,6 @@ export const MixerControls: FC<MixerControlsProps> = ({
             </div>
              <div className="w-full flex justify-between items-center gap-4 pt-2">
                  <div className="flex items-center gap-2">
-                    <Button size="lg" onClick={onPlayPauseToggle} className="w-16 h-16 rounded-full text-2xl">
-                        {isPlaying ? <Pause className="w-8 h-8" /> : <Play className="w-8 h-8 ml-1" />}
-                    </Button>
                     <Button 
                         size="default" 
                         variant="destructive"
