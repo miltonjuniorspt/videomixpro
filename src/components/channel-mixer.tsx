@@ -82,7 +82,8 @@ const VUBar = ({ level }: { level: number; }) => {
               orientation="vertical"
               disabled={disabled}
               className="w-2.5 h-full [&>span:first-child]:bg-transparent mx-auto"
-              thumbClassName="h-6 w-8 rounded-none bg-neutral-900 border-t-4 border-neutral-100 shadow-md cursor-pointer block ring-offset-0 focus-visible:ring-1 focus-visible:ring-primary/50"
+              trackClassName="w-0.5 bg-neutral-600"
+              thumbClassName="h-6 w-8 rounded-none bg-neutral-900 border-y-4 border-y-neutral-100 shadow-md cursor-pointer block ring-offset-0 focus-visible:ring-1 focus-visible:ring-primary/50"
             />
         </div>
         <Ruler side="right" />
