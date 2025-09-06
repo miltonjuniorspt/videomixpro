@@ -89,10 +89,13 @@ export default function VideoMixProPage() {
     samplePlayerRefs.current.forEach((player, index) => {
         if (player && !sampleAudioNodes.current[index]) {
             try {
-                const source = audioCtx.createMediaElementSource(player);
-                source.connect(audioCtx.destination); // Play through speakers
-                source.connect(destination);       // Connect to recording destination
-                sampleAudioNodes.current[index] = source;
+                // Ensure player is loaded enough to create a source
+                if (player.readyState > 0) {
+                    const source = audioCtx.createMediaElementSource(player);
+                    source.connect(audioCtx.destination); // Play through speakers
+                    source.connect(destination);       // Connect to recording destination
+                    sampleAudioNodes.current[index] = source;
+                }
             } catch (error) {
                 // This can happen if the element is not ready, we'll retry on next render.
                 console.warn(`Could not connect audio for sample player ${index}:`, error);
@@ -109,11 +112,6 @@ export default function VideoMixProPage() {
     const ch1Output = channel1Ref.current?.getAudioOutputNode();
     const ch2Output = channel2Ref.current?.getAudioOutputNode();
     
-    // Disconnect any previous connections to avoid duplicates
-    const ch1Node = sourceNodeRef.current;
-    const ch2Node = sourceNodeRef.current;
-
-
     if (ch1Output) {
       ch1Output.disconnect();
       ch1Output.connect(audioContextRef.current.destination); // Play through speakers
@@ -473,5 +471,3 @@ export default function VideoMixProPage() {
     </div>
   );
 }
-
-    
