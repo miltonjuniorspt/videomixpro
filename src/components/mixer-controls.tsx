@@ -10,9 +10,8 @@ import { AutomatedBpmDialog } from './automated-bpm-dialog';
 import { Slider } from './ui/slider';
 import { Input } from './ui/input';
 import type { TextFxState } from './text-overlay';
-import { TextFxControls } from './text-fx-controls';
+import { TextFxPopover } from './text-fx-dialog';
 import { Card } from './ui/card';
-import { ResizableLayout } from './resizable-layout';
 import { ScrollArea } from './ui/scroll-area';
 
 export type VideoTransitionType = 
@@ -89,49 +88,9 @@ export const MixerControls: FC<MixerControlsProps> = ({
         { type: 'cube-rotate', icon: <Move3d />, label: 'Cube Rotate' },
     ];
 
-    const panels = [
-        {
-          id: 'video-fx',
-          content: (
-            <>
-              <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground px-1">VIDEO FX</Label>
-              <ScrollArea className="flex-grow mt-2">
-                <div className="grid grid-cols-6 gap-1 pr-4">
-                  {videoFxButtons.map((fx) => (
-                    <Button
-                      key={fx.type}
-                      variant={videoTransition === fx.type ? 'default' : 'outline'}
-                      size="icon"
-                      onClick={() => onVideoTransitionChange(fx.type)}
-                      title={fx.label}
-                      className="w-9 h-9"
-                    >
-                      {fx.icon}
-                    </Button>
-                  ))}
-                </div>
-              </ScrollArea>
-            </>
-          ),
-        },
-        {
-          id: 'text-fx',
-          content: (
-            <>
-              <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground px-1">TEXT FX</Label>
-              <ScrollArea className="flex-grow mt-2">
-                <div className="pr-4">
-                    <TextFxControls state={textFxState} onStateChange={onTextFxChange} />
-                </div>
-              </ScrollArea>
-            </>
-          ),
-        },
-      ];
-
     return (
         <div className="flex flex-col gap-4 w-full items-center">
-            <div className="flex gap-6 items-center w-full justify-center">
+            <div className="flex gap-6 items-center w-full max-w-4xl">
                 <div className="flex flex-col items-center gap-1">
                     <Input 
                       type="number"
@@ -157,17 +116,42 @@ export const MixerControls: FC<MixerControlsProps> = ({
                     <AutomatedBpmDialog />
                 </div>
             </div>
-            <div className="w-full grid grid-cols-[auto_1fr] items-start justify-center gap-8 pt-2">
-                 <div className="w-full max-w-xs flex flex-col items-center gap-2">
-                     <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">CROSSFADER</Label>
-                     <Slider 
+            <div className="w-full max-w-4xl grid grid-cols-[1fr_auto_1fr] items-start justify-center gap-8 pt-2">
+                <div className="w-full max-w-xs flex flex-col items-center gap-2">
+                    <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">CROSSFADER</Label>
+                    <Slider 
                         value={[crossfader]} 
                         onValueChange={(v) => onCrossfaderChange(v[0])} 
                         className="w-full"
                         thumbClassName="h-5 w-3 rounded-none bg-neutral-500 border-neutral-400"
                     />
                 </div>
-                <ResizableLayout panels={panels} />
+                <div className="w-full grid grid-cols-1 items-start justify-center gap-4">
+                    <Card className="w-full p-2 bg-card/50">
+                        <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground px-1">VIDEO FX</Label>
+                        <ScrollArea className="h-28 mt-2">
+                            <div className="grid grid-cols-6 gap-1 pr-4">
+                                {videoFxButtons.map((fx) => (
+                                    <Button
+                                    key={fx.type}
+                                    variant={videoTransition === fx.type ? 'default' : 'outline'}
+                                    size="icon"
+                                    onClick={() => onVideoTransitionChange(fx.type)}
+                                    title={fx.label}
+                                    className="w-9 h-9"
+                                    >
+                                    {fx.icon}
+                                    </Button>
+                                ))}
+                            </div>
+                        </ScrollArea>
+                    </Card>
+                    <TextFxPopover state={textFxState} onStateChange={onTextFxChange}>
+                        <Button variant="outline" className="w-full">
+                            <Type className="mr-2 h-4 w-4"/> Text FX
+                        </Button>
+                    </TextFxPopover>
+                </div>
             </div>
         </div>
     );
