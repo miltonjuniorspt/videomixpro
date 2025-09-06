@@ -1,7 +1,7 @@
 'use client';
 
 import type { FC } from 'react';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, forwardRef, useImperativeHandle } from 'react';
 import { cn } from "@/lib/utils";
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -24,6 +24,20 @@ type CuePoints = {
   break: number | null;
 };
 
+type EqState = { high: number; mid: number; low: number; };
+
+export interface VideoChannelHandle {
+  setVolume: (volume: number) => void;
+  setCrossfaderVolume: (volume: number) => void;
+  setEq: (eq: EqState) => void;
+  setGain: (gain: number) => void;
+  setFilter: (value: number) => void;
+}
+
+const LOW_FREQ = 250;
+const MID_FREQ = 2500;
+const HIGH_FREQ = 6000;
+
 function fileToDataUri(file: File): Promise<string> {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -39,7 +53,7 @@ function fileToDataUri(file: File): Promise<string> {
     });
 }
 
-export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
+export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle, VideoChannelProps>(({ id, className }, ref) => {
     const [videoFile, setVideoFile] = useState<File | null>(null);
     const [videoUrl, setVideoUrl] = useState<string | null>(null);
     const [audioFile, setAudioFile] = useState<File | null>(null);
@@ -56,6 +70,119 @@ export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
     const [displayedBpm, setDisplayedBpm] = useState<number | null>(null);
     const [isDetectingBpm, setIsDetectingBpm] = useState(false);
     const [isSlowingToZero, setIsSlowingToZero] = useState(false);
+
+    // Web Audio API refs
+    const audioContextRef = useRef<AudioContext | null>(null);
+    const sourceNodeRef = useRef<MediaElementAudioSourceNode | null>(null);
+    const gainNodeRef = useRef<GainNode | null>(null);
+    const crossfaderGainNodeRef = useRef<GainNode | null>(null);
+    const lowShelfNodeRef = useRef<BiquadFilterNode | null>(null);
+    const midPeakingNodeRef = useRef<BiquadFilterNode | null>(null);
+    const highShelfNodeRef = useRef<BiquadFilterNode | null>(null);
+    const filterNodeRef = useRef<BiquadFilterNode | null>(null);
+
+    const setupAudioContext = () => {
+        if (!videoRef.current) return;
+        if (audioContextRef.current) return;
+
+        const context = new (window.AudioContext || (window as any).webkitAudioContext)();
+        audioContextRef.current = context;
+
+        const source = context.createMediaElementSource(videoRef.current);
+        sourceNodeRef.current = source;
+
+        const gainNode = context.createGain();
+        gainNodeRef.current = gainNode;
+
+        const crossfaderGainNode = context.createGain();
+        crossfaderGainNodeRef.current = crossfaderGainNode;
+
+        const lowShelf = context.createBiquadFilter();
+        lowShelf.type = 'lowshelf';
+        lowShelf.frequency.value = LOW_FREQ;
+        lowShelfNodeRef.current = lowShelf;
+        
+        const midPeaking = context.createBiquadFilter();
+        midPeaking.type = 'peaking';
+        midPeaking.frequency.value = MID_FREQ;
+        midPeaking.Q.value = 1;
+        midPeakingNodeRef.current = midPeaking;
+
+        const highShelf = context.createBiquadFilter();
+        highShelf.type = 'highshelf';
+        highShelf.frequency.value = HIGH_FREQ;
+        highShelfNodeRef.current = highShelf;
+
+        const filterNode = context.createBiquadFilter();
+        filterNode.type = "lowpass";
+        filterNode.frequency.value = context.sampleRate / 2;
+        filterNodeRef.current = filterNode;
+
+        source
+          .connect(gainNode)
+          .connect(crossfaderGainNode)
+          .connect(lowShelf)
+          .connect(midPeaking)
+          .connect(highShelf)
+          .connect(filterNode)
+          .connect(context.destination);
+    };
+
+    useImperativeHandle(ref, () => ({
+      setVolume: (volume: number) => {
+          if (gainNodeRef.current) {
+            gainNodeRef.current.gain.value = volume;
+          }
+      },
+      setCrossfaderVolume: (volume: number) => {
+        if (crossfaderGainNodeRef.current) {
+          crossfaderGainNodeRef.current.gain.value = volume;
+        }
+      },
+      setEq: (eq: EqState) => {
+        const maxGain = 20;
+        if(lowShelfNodeRef.current) lowShelfNodeRef.current.gain.value = eq.low / 100 * maxGain;
+        if(midPeakingNodeRef.current) midPeakingNodeRef.current.gain.value = eq.mid / 100 * maxGain;
+        if(highShelfNodeRef.current) highShelfNodeRef.current.gain.value = eq.high / 100 * maxGain;
+      },
+      setGain: (gain: number) => {
+            if (gainNodeRef.current) {
+                gainNodeRef.current.gain.value = gain;
+            }
+      },
+      setFilter: (value: number) => {
+        if (filterNodeRef.current && audioContextRef.current) {
+          const maxFreq = audioContextRef.current.sampleRate / 2;
+          let freq;
+          if (value === 0) {
+            freq = maxFreq; // passthrough
+            filterNodeRef.current.frequency.value = freq;
+          } else if (value < 0) { // High-pass filter effect
+            if(value > -5) { // Close to center, disable filter
+                 filterNodeRef.current.type = 'lowpass';
+                 filterNodeRef.current.frequency.value = maxFreq;
+            } else {
+                filterNodeRef.current.type = 'highpass';
+                // Exponential scale for frequency
+                const freqRange = Math.log(maxFreq) - Math.log(20);
+                freq = Math.exp(Math.log(20) + ((-value - 5) / 95) * freqRange);
+                filterNodeRef.current.frequency.value = freq;
+            }
+          } else { // Low-pass filter effect
+            if(value < 5) { // close to center, disable filter
+                filterNodeRef.current.type = 'lowpass';
+                filterNodeRef.current.frequency.value = maxFreq;
+            } else {
+                filterNodeRef.current.type = 'lowpass';
+                const freqRange = Math.log(maxFreq) - Math.log(200);
+                freq = Math.exp(Math.log(maxFreq) - ((value - 5) / 95) * freqRange);
+                filterNodeRef.current.frequency.value = freq;
+            }
+          }
+        }
+      }
+    }));
+
 
     useEffect(() => {
         if (videoRef.current) {
@@ -98,11 +225,17 @@ export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
         const file = e.target.files ? e.target.files[0] : null;
         if (file) {
             setVideoFile(file);
-            // Reset states for new video
             setCuePoints({ intro: null, beat: null, voice: null, break: null });
             setOriginalBpm(null);
             setDisplayedBpm(null);
             handleBpmDetection(file);
+
+            if (!audioContextRef.current) {
+                setupAudioContext();
+            }
+            if(audioContextRef.current?.state === 'suspended') {
+                audioContextRef.current.resume();
+            }
         }
     };
 
@@ -132,6 +265,9 @@ export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
     
     const handlePlayPause = () => {
         if (videoRef.current) {
+             if (audioContextRef.current && audioContextRef.current.state === 'suspended') {
+                audioContextRef.current.resume();
+            }
             if (isChannelPlaying) {
                 videoRef.current.pause();
             } else {
@@ -161,7 +297,7 @@ export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
         if (cueTime !== null) {
             video.currentTime = cueTime;
             if (!isChannelPlaying) {
-                video.play();
+                handlePlayPause();
             }
         } else {
             const newTime = video.currentTime;
@@ -234,11 +370,13 @@ export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
                         <video 
                             ref={videoRef}
                             src={videoUrl}
+                            crossOrigin="anonymous"
                             onPlay={() => setIsChannelPlaying(true)}
                             onPause={() => setIsChannelPlaying(false)}
                             onEnded={() => setIsChannelPlaying(false)}
                             onLoadedData={(e) => {
                               setDuration(e.currentTarget.duration);
+                              setupAudioContext();
                             }}
                             onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
                             className="w-full h-full object-contain rounded-md"
@@ -354,3 +492,5 @@ export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
             </CardContent>
         </Card>
     );
+});
+VideoChannel.displayName = 'VideoChannel';
