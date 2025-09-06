@@ -2,10 +2,7 @@
 
 import { useState } from "react";
 import { Card } from "./ui/card";
-import { Button } from "./ui/button";
 import { cn } from "@/lib/utils";
-import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
-import { Play, Trash2 } from "lucide-react";
 
 export interface Sample {
     channelId: '1' | '2';
@@ -24,15 +21,12 @@ const Pad = ({
     sample,
     onSet,
     onTrigger,
-    onClear,
 }: { 
     label: string, 
     sample?: Sample,
     onSet: () => void,
     onTrigger: () => void,
-    onClear: () => void,
 }) => {
-    const [open, setOpen] = useState(false);
     const [isActive, setIsActive] = useState(false);
 
     const handleLeftClick = () => {
@@ -42,49 +36,23 @@ const Pad = ({
     };
 
     const handleRightClick = (e: React.MouseEvent) => {
-        e.preventDefault();
+        e.preventDefault(); // Prevent browser context menu
         onSet();
     };
 
-    const handleClearClick = () => {
-        onClear();
-        setOpen(false);
-    }
-    
-    const handleCueClick = () => {
-        onTrigger();
-        setOpen(false);
-    }
-
     return (
-        <Popover open={open} onOpenChange={setOpen}>
-            <PopoverTrigger asChild>
-                <button
-                    onClick={handleLeftClick}
-                    onContextMenu={handleRightClick}
-                    className={cn(
-                        "aspect-square w-full h-full p-0 flex flex-col justify-end items-end rounded-lg bg-neutral-700 hover:bg-neutral-600 border-b-4 border-neutral-900 active:border-b-0 active:translate-y-1 transition-all duration-75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-                        isActive && "bg-primary border-b-2 border-primary/50 translate-y-0.5",
-                        sample && "bg-blue-800 hover:bg-blue-700 border-blue-950"
-                    )}
-                >
-                    {sample && <span className="text-xs font-bold text-white absolute top-2 left-2">CH{sample.channelId}</span>}
-                    <span className="text-xs font-mono text-neutral-400 p-2">{label}</span>
-                </button>
-            </PopoverTrigger>
-            <PopoverContent className="w-auto p-2" onContextMenu={(e) => e.preventDefault()}>
-                 <div className="flex gap-2">
-                    <Button variant="outline" size="sm" onClick={handleCueClick}>
-                        <Play className="mr-2 h-4 w-4" />
-                        Cue
-                    </Button>
-                    <Button variant="destructive" size="sm" onClick={handleClearClick}>
-                        <Trash2 className="mr-2 h-4 w-4" />
-                        Excluir
-                    </Button>
-                </div>
-            </PopoverContent>
-        </Popover>
+        <button
+            onClick={handleLeftClick}
+            onContextMenu={handleRightClick}
+            className={cn(
+                "aspect-square w-full h-full p-0 flex flex-col justify-end items-end rounded-lg bg-neutral-700 hover:bg-neutral-600 border-b-4 border-neutral-900 active:border-b-0 active:translate-y-1 transition-all duration-75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                isActive && "bg-primary border-b-2 border-primary/50 translate-y-0.5",
+                sample && "bg-blue-800 hover:bg-blue-700 border-blue-950"
+            )}
+        >
+            {sample && <span className="text-xs font-bold text-white absolute top-2 left-2">CH{sample.channelId}</span>}
+            <span className="text-xs font-mono text-neutral-400 p-2">{label}</span>
+        </button>
     )
 }
 
@@ -106,7 +74,6 @@ export function MpcSampler({ samples, onSetSample, onTriggerSample, onClearSampl
                         sample={samples[label]}
                         onSet={() => onSetSample(label)}
                         onTrigger={() => onTriggerSample(label)}
-                        onClear={() => onClearSample(label)}
                     />
                 ))}
             </div>

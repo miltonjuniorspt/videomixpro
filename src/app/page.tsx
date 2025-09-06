@@ -244,6 +244,12 @@ export default function VideoMixProPage() {
 
 
   const handleSetSample = (padId: string) => {
+    // If sample already exists for this pad, clear it instead.
+    if (samples[padId]) {
+      handleClearSample(padId);
+      return;
+    }
+    
     // Determine active channel based on crossfader
     const activeChannelId = crossfader > 50 ? '2' : '1';
     const channelRef = activeChannelId === '1' ? channel1Ref : channel2Ref;
