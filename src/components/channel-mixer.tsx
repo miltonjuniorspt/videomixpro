@@ -1,7 +1,7 @@
 'use client';
 
 import { Slider } from "@/components/ui/slider";
-import { Label } from "@/components-ui/label";
+import { Label } from "@/components/ui/label";
 import { Card } from "./ui/card";
 import { Button } from "./ui/button";
 import { Headphones } from "lucide-react";
@@ -58,7 +58,7 @@ const VUBar = ({ level }: { level: number; }) => {
 
 const VolumeFader = ({ value, onChange, disabled }: { value: number; onChange: (v: number) => void; disabled?: boolean }) => {
     return (
-      <div className="relative h-48 flex justify-center py-2">
+      <div className="relative h-48 flex justify-center">
         <Slider
           value={[value]}
           onValueChange={(v) => onChange(v[0])}
