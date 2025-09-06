@@ -33,6 +33,14 @@ export function TextFxControls({ state, onStateChange }: TextFxControlsProps) {
   const handleUpdate = <K extends keyof TextFxState>(key: K, value: TextFxState[K]) => {
     onStateChange({ ...state, [key]: value });
   };
+  
+  const handleColorSelect = (color: string) => {
+    onStateChange({ ...state, color, isKnockout: false });
+  }
+
+  const handleKnockoutToggle = (isKnockout: boolean) => {
+    onStateChange({ ...state, isKnockout, color: '#FFFFFF' });
+  }
 
   return (
     <div className="grid gap-4 pt-2">
@@ -74,18 +82,19 @@ export function TextFxControls({ state, onStateChange }: TextFxControlsProps) {
       </div>
       
       <div className="grid w-full items-center gap-1.5">
-        <Label className="text-xs">Color</Label>
-        <div className="grid grid-cols-6 gap-2">
+        <Label className={cn("text-xs", state.isKnockout && "opacity-50")}>Color</Label>
+        <div className={cn("grid grid-cols-6 gap-2", state.isKnockout && "pointer-events-none opacity-50")}>
             {VJ_COLORS.map(color => (
                 <button
                     key={color}
-                    onClick={() => handleUpdate('color', color)}
+                    onClick={() => handleColorSelect(color)}
                     className={cn(
                         "w-full h-6 rounded border border-input focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
-                        state.color === color && "ring-2 ring-ring ring-offset-2"
+                        state.color === color && !state.isKnockout && "ring-2 ring-ring ring-offset-2"
                     )}
                     style={{ backgroundColor: color }}
                     aria-label={`Select color ${color}`}
+                    disabled={state.isKnockout}
                 />
             ))}
         </div>
@@ -96,8 +105,7 @@ export function TextFxControls({ state, onStateChange }: TextFxControlsProps) {
           <Switch 
             id="knockout-switch"
             checked={state.isKnockout}
-            onCheckedChange={(c) => handleUpdate('isKnockout', c)}
-            disabled={true}
+            onCheckedChange={handleKnockoutToggle}
           />
       </div>
 
