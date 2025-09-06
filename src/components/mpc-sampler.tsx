@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from "react";
 import { Card } from "./ui/card";
 import { Button } from "./ui/button";
 import { cn } from "@/lib/utils";
@@ -7,17 +8,35 @@ import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
 import { Play, Trash2 } from "lucide-react";
 
 const Pad = ({ label }: { label: string }) => {
+    const [open, setOpen] = useState(false);
+    const [isActive, setIsActive] = useState(false);
+
+    const handleLeftClick = () => {
+        // This will eventually trigger the sample
+        setIsActive(true);
+        setTimeout(() => setIsActive(false), 150); // Visual feedback
+    };
+
+    const handleRightClick = (e: React.MouseEvent) => {
+        e.preventDefault();
+        setOpen(true);
+    };
+
     return (
-        <Popover>
+        <Popover open={open} onOpenChange={setOpen}>
             <PopoverTrigger asChild>
-                <Button 
-                    variant="secondary"
-                    className="aspect-square w-full h-full p-0 flex flex-col justify-end items-end rounded-lg bg-neutral-700 hover:bg-neutral-600 border-b-4 border-neutral-900 active:border-b-0 active:translate-y-1 transition-all duration-75"
+                <button
+                    onClick={handleLeftClick}
+                    onContextMenu={handleRightClick}
+                    className={cn(
+                        "aspect-square w-full h-full p-0 flex flex-col justify-end items-end rounded-lg bg-neutral-700 hover:bg-neutral-600 border-b-4 border-neutral-900 active:border-b-0 active:translate-y-1 transition-all duration-75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                        isActive && "bg-primary border-b-2 border-primary/50 translate-y-0.5"
+                    )}
                 >
                     <span className="text-xs font-mono text-neutral-400 p-2">{label}</span>
-                </Button>
+                </button>
             </PopoverTrigger>
-            <PopoverContent className="w-auto p-2">
+            <PopoverContent className="w-auto p-2" onContextMenu={(e) => e.preventDefault()}>
                  <div className="flex gap-2">
                     <Button variant="outline" size="sm">
                         <Play className="mr-2 h-4 w-4" />
