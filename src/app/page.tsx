@@ -1,10 +1,10 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import { Header } from '@/components/layout/header';
 import { VideoChannel, type VideoChannelHandle } from '@/components/video-channel';
 import { MainControls } from '@/components/main-controls';
-import { MixerControls, type VideoTransitionType } from '@/components/mixer-controls';
+import { MixerControls } from '@/components/mixer-controls';
 import { ChannelMixer } from '@/components/channel-mixer';
 import { MixOutput } from '@/components/mix-output';
 import type { TextFxState } from '@/components/text-overlay';
@@ -22,7 +22,7 @@ export default function VideoMixProPage() {
   const [gain2, setGain2] = useState(50);
   const [cue1, setCue1] = useState(false);
   const [cue2, setCue2] = useState(false);
-  const [videoTransition, setVideoTransition] = useState<VideoTransitionType>('blend');
+  const [videoTransition, setVideoTransition] = useState('blend');
   const [cinemaMode, setCinemaMode] = useState(false);
   
   const [stream1, setStream1] = useState<MediaStream | null>(null);
@@ -117,16 +117,8 @@ export default function VideoMixProPage() {
       channel2Ref.current?.pause();
     }
   }, [isPlaying]);
-  
-  const handleToggleRecording = () => {
-    if (isRecording) {
-      stopRecording();
-    } else {
-      startRecording();
-    }
-  };
 
-  const startRecording = () => {
+  const startRecording = useCallback(() => {
     if (!outputCanvasRef.current) return;
 
     const stream = outputCanvasRef.current.captureStream(30); // 30 FPS
@@ -156,12 +148,40 @@ export default function VideoMixProPage() {
     recordedChunksRef.current = [];
     mediaRecorderRef.current.start();
     setIsRecording(true);
-  };
+  }, []);
 
-  const stopRecording = () => {
+  const stopRecording = useCallback(() => {
     mediaRecorderRef.current?.stop();
     setIsRecording(false);
-  };
+  }, []);
+  
+  const handleToggleRecording = useCallback(() => {
+    if (isRecording) {
+      stopRecording();
+    } else {
+      startRecording();
+    }
+  }, [isRecording, startRecording, stopRecording]);
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement;
+      if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable) {
+        return;
+      }
+      
+      if (event.key.toLowerCase() === 'r') {
+        event.preventDefault();
+        handleToggleRecording();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [handleToggleRecording]);
 
 
   return (
