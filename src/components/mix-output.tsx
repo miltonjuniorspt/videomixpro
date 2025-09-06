@@ -31,8 +31,8 @@ export function MixOutput({ video1Ref, video2Ref, crossfader }: MixOutputProps) 
         }
     }, [video2Ref]);
 
-    const opacity1 = crossfader > 50 ? Math.max(0, 1 - (crossfader - 50) / 50) : 1;
-    const opacity2 = crossfader < 50 ? Math.max(0, crossfader / 50) : 1;
+    const opacity1 = crossfader > 50 ? 1 - (crossfader - 50) / 50 : 1;
+    const opacity2 = crossfader < 50 ? crossfader / 50 : 1;
 
     const hasVideo1 = !!video1Ref?.current?.srcObject;
     const hasVideo2 = !!video2Ref?.current?.srcObject;
