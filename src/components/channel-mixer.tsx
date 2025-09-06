@@ -89,24 +89,26 @@ export function ChannelMixer({
                 </div>
                 
                 {/* Center Section */}
-                <div className="flex flex-col items-center gap-2 pt-1 border-x border-black/30 px-3">
-                     <div className="grid grid-cols-2 gap-2 h-20 items-center justify-center">
-                        <VUBar level={volume1} />
-                        <VUBar level={volume2} />
-                     </div>
-                    <div className="flex gap-2">
-                        <div className="flex flex-col items-center gap-2">
-                             <VolumeFader value={volume1} onChange={setVolume1} />
-                            <Button variant={cue1 ? "default" : "outline"} size="icon" onClick={() => setCue1(!cue1)} className="h-9 w-9 border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
-                                <Headphones className="h-5 w-5"/>
-                            </Button>
+                <div className="flex items-start gap-4 pt-1 border-x border-black/30 px-4">
+                    {/* Channel 1 Fader */}
+                    <div className="flex flex-col items-center gap-2">
+                         <div className="h-20 flex items-center justify-center">
+                            <VUBar level={volume1} />
+                         </div>
+                         <VolumeFader value={volume1} onChange={setVolume1} />
+                        <Button variant={cue1 ? "default" : "outline"} size="icon" onClick={() => setCue1(!cue1)} className="h-9 w-9 border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
+                            <Headphones className="h-5 w-5"/>
+                        </Button>
+                    </div>
+                     {/* Channel 2 Fader */}
+                     <div className="flex flex-col items-center gap-2">
+                        <div className="h-20 flex items-center justify-center">
+                            <VUBar level={volume2} />
                         </div>
-                         <div className="flex flex-col items-center gap-2">
-                             <VolumeFader value={volume2} onChange={setVolume2} />
-                            <Button variant={cue2 ? "default" : "outline"} size="icon" onClick={() => setCue2(!cue2)} className="h-9 w-9 border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
-                                <Headphones className="h-5 w-5"/>
-                            </Button>
-                        </div>
+                        <VolumeFader value={volume2} onChange={setVolume2} />
+                        <Button variant={cue2 ? "default" : "outline"} size="icon" onClick={() => setCue2(!cue2)} className="h-9 w-9 border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
+                            <Headphones className="h-5 w-5"/>
+                        </Button>
                     </div>
                 </div>
 
