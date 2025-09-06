@@ -6,6 +6,7 @@ import { VideoChannel, type VideoChannelHandle } from '@/components/video-channe
 import { MainControls } from '@/components/main-controls';
 import { MixerControls } from '@/components/mixer-controls';
 import { ChannelMixer } from '@/components/channel-mixer';
+import { MpcSampler } from '@/components/mpc-sampler';
 import { MixOutput } from '@/components/mix-output';
 import type { TextFxState } from '@/components/text-overlay';
 import { useToast } from '@/hooks/use-toast';
@@ -38,6 +39,8 @@ export default function VideoMixProPage() {
     visible: true,
     position: { x: 50, y: 50 }
   });
+
+  const [viewMode, setViewMode] = useState<'mixer' | 'mpc'>('mixer');
 
   const channel1Ref = useRef<VideoChannelHandle>(null);
   const channel2Ref = useRef<VideoChannelHandle>(null);
@@ -230,6 +233,11 @@ export default function VideoMixProPage() {
         event.preventDefault();
         handleToggleRecording();
       }
+
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setViewMode(current => current === 'mixer' ? 'mpc' : 'mixer');
+      }
     };
 
     window.addEventListener('keydown', handleKeyDown);
@@ -263,24 +271,28 @@ export default function VideoMixProPage() {
                 textFxState={textFxState}
               />
             </div>
-            <ChannelMixer
-                volume1={volume1}
-                setVolume1={setVolume1}
-                volume2={volume2}
-                setVolume2={setVolume2}
-                eq1={eq1}
-                setEq1={setEq1}
-                eq2={eq2}
-                setEq2={setEq2}
-                gain1={gain1}
-                setGain1={setGain1}
-                gain2={gain2}
-                setGain2={setGain2}
-                cue1={cue1}
-                setCue1={setCue1}
-                cue2={cue2}
-                setCue2={setCue2}
-            />
+            {viewMode === 'mixer' ? (
+              <ChannelMixer
+                  volume1={volume1}
+                  setVolume1={setVolume1}
+                  volume2={volume2}
+                  setVolume2={setVolume2}
+                  eq1={eq1}
+                  setEq1={setEq1}
+                  eq2={eq2}
+                  setEq2={setEq2}
+                  gain1={gain1}
+                  setGain1={setGain1}
+                  gain2={gain2}
+                  setGain2={setGain2}
+                  cue1={cue1}
+                  setCue1={setCue1}
+                  cue2={cue2}
+                  setCue2={setCue2}
+              />
+            ) : (
+              <MpcSampler />
+            )}
         </div>
         <VideoChannel 
           ref={channel2Ref} 
