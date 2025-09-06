@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
-import { Music, Video, Play, Pause, Square, Rewind, Loader2, RotateCcw } from 'lucide-react';
+import { Music, Video, Play, Pause, Square, Rewind, Loader2, RotateCcw, Timer } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { detectBPM } from '@/ai/flows/detect-bpm';
 
@@ -54,12 +54,41 @@ export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
     const waveformContainerRef = useRef<HTMLDivElement>(null);
     const [bpm, setBpm] = useState<number | null>(null);
     const [isDetectingBpm, setIsDetectingBpm] = useState(false);
+    const [isSlowingToZero, setIsSlowingToZero] = useState(false);
 
     useEffect(() => {
         if (videoRef.current) {
             videoRef.current.playbackRate = 1 + (pitch / 100);
         }
     }, [pitch]);
+
+    useEffect(() => {
+        if (!isSlowingToZero || !videoRef.current) return;
+
+        let animationFrameId: number;
+
+        const animatePitch = () => {
+            setPitch(currentPitch => {
+                const step = 0.05 * (pitchRange / 8); // Adjust step based on range
+                
+                if (Math.abs(currentPitch) < step) {
+                    setIsSlowingToZero(false);
+                    return 0;
+                }
+
+                const newPitch = currentPitch > 0 ? currentPitch - step : currentPitch + step;
+                return newPitch;
+            });
+            animationFrameId = requestAnimationFrame(animatePitch);
+        };
+
+        animationFrameId = requestAnimationFrame(animatePitch);
+
+        return () => {
+            cancelAnimationFrame(animationFrameId);
+        };
+    }, [isSlowingToZero, pitchRange]);
+
 
     const handleVideoFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files ? e.target.files[0] : null;
@@ -176,6 +205,17 @@ export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
     
     const pitchRanges = [8, 10, 16, 25];
 
+    const handleResetPitch = () => {
+        setIsSlowingToZero(false);
+        setPitch(0);
+    }
+
+    const handleSlowResetPitch = () => {
+        if (pitch !== 0) {
+            setIsSlowingToZero(true);
+        }
+    }
+
     return (
         <Card className={cn("flex flex-col shadow-lg", className)}>
             <CardHeader className="flex-row items-center justify-between">
@@ -252,14 +292,18 @@ export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
                             <div className="flex items-center gap-2">
                                 <Label>Pitch</Label>
                                 <div className={cn("w-2 h-2 rounded-full bg-muted transition-colors", pitch === 0 && "bg-primary shadow-[0_0_4px_hsl(var(--primary))]")}></div>
-                                <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => setPitch(0)} disabled={pitch === 0}>
+                                <Button variant="ghost" size="icon" className="h-6 w-6" onClick={handleResetPitch} disabled={pitch === 0 && !isSlowingToZero}>
                                     <RotateCcw className="h-3 w-3" />
                                     <span className="sr-only">Reset Pitch</span>
+                                </Button>
+                                <Button variant="ghost" size="icon" className="h-6 w-6" onClick={handleSlowResetPitch} disabled={isSlowingToZero || pitch === 0}>
+                                    <Timer className="h-3 w-3" />
+                                    <span className="sr-only">Slow Reset Pitch</span>
                                 </Button>
                             </div>
                             <span className="text-xs font-mono text-muted-foreground">{pitch > 0 ? '+' : ''}{pitch.toFixed(2)}%</span>
                         </div>
-                        <Slider value={[pitch]} onValueChange={v => setPitch(v[0])} max={pitchRange} min={-pitchRange} step={0.01} />
+                        <Slider value={[pitch]} onValueChange={v => { setIsSlowingToZero(false); setPitch(v[0]); }} max={pitchRange} min={-pitchRange} step={0.01} />
                     </div>
                      <div className="grid grid-cols-3 gap-2">
                         <Button variant="outline" onClick={handlePlayPause}>
@@ -304,4 +348,3 @@ export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
             </CardContent>
         </Card>
     );
-};
