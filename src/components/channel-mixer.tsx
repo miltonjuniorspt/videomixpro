@@ -70,7 +70,7 @@ const VUBar = ({ level }: { level: number; }) => {
     )
     
     return (
-      <div className="relative flex justify-center items-center h-64 w-20">
+      <div className="relative flex justify-center items-center h-48 w-20">
         <Ruler side="left" />
         <div className="relative w-8 h-full flex items-center justify-center">
             <Slider
