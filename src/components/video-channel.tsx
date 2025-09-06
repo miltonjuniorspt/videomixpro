@@ -146,9 +146,9 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
         if(highShelfNodeRef.current) highShelfNodeRef.current.gain.value = eq.high / 100 * maxGain;
       },
       setGain: (gain: number) => {
-            if (gainNodeRef.current) {
-                gainNodeRef.current.gain.value = gain;
-            }
+        if (gainNodeRef.current) {
+            gainNodeRef.current.gain.value = gain;
+        }
       },
       setFilter: (value: number) => {
         if (filterNodeRef.current && audioContextRef.current) {
