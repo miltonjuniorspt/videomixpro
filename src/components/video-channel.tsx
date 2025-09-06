@@ -112,12 +112,16 @@ export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
                         <>
                             <video 
                                 ref={videoRef}
-                                src={videoUrl} 
-                                muted 
+                                src={videoUrl}
                                 className={cn("w-full h-full object-cover rounded-md", !isChannelPlaying && "hidden")}
                                 onLoadedData={(e) => generateThumbnail(e.currentTarget)}
                                 onPause={(e) => generateThumbnail(e.currentTarget)}
                                 onEnded={() => setIsChannelPlaying(false)}
+                                onTimeUpdate={() => {
+                                    if(videoRef.current && !isChannelPlaying) {
+                                        generateThumbnail(videoRef.current);
+                                    }
+                                }}
                             />
                              <canvas ref={canvasRef} className={cn("w-full h-full object-cover rounded-md", isChannelPlaying && "hidden")} width="640" height="360"></canvas>
                         </>
