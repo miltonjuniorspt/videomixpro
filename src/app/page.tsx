@@ -170,9 +170,7 @@ export default function VideoMixProPage() {
       ...audioStream.getAudioTracks()
     ]);
 
-    mediaRecorderRef.current = new MediaRecorder(combinedStream, {
-      mimeType: 'video/mp4',
-    });
+    mediaRecorderRef.current = new MediaRecorder(combinedStream);
 
     mediaRecorderRef.current.ondataavailable = (event) => {
       if (event.data.size > 0) {
