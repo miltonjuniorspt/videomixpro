@@ -16,6 +16,7 @@ interface VideoChannelProps {
   id: string;
   className?: string;
   onStreamReady: (stream: MediaStream | null) => void;
+  onBpmDetected: (bpm: number | null) => void;
 }
 
 type CuePoints = {
@@ -58,7 +59,7 @@ function fileToDataUri(file: File): Promise<string> {
     });
 }
 
-export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle, VideoChannelProps>(({ id, className, onStreamReady }, ref) => {
+export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle, VideoChannelProps>(({ id, className, onStreamReady, onBpmDetected }, ref) => {
     const [videoFile, setVideoFile] = useState<File | null>(null);
     const [audioFile, setAudioFile] = useState<File | null>(null);
     const [pitch, setPitch] = useState(0);
@@ -250,6 +251,7 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
             setCuePoints({ intro: null, beat: null, voice: null, break: null });
             setOriginalBpm(null);
             setDisplayedBpm(null);
+            onBpmDetected(null);
             handleBpmDetection(file);
             onStreamReady(null);
         }
@@ -262,6 +264,7 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
             const result = await detectBPM({ videoDataUri });
             setOriginalBpm(result.bpm);
             setDisplayedBpm(result.bpm);
+            onBpmDetected(result.bpm);
         } catch (error) {
             console.error('BPM detection failed:', error);
             toast({
@@ -269,6 +272,7 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
                 title: 'BPM Detection Failed',
                 description: 'Could not analyze video BPM.',
             });
+            onBpmDetected(null);
         } finally {
             setIsDetectingBpm(false);
         }

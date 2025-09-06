@@ -27,6 +27,17 @@ export default function VideoMixProPage() {
 
   const channel1Ref = useRef<VideoChannelHandle>(null);
   const channel2Ref = useRef<VideoChannelHandle>(null);
+  
+  const [originalBpm1, setOriginalBpm1] = useState<number | null>(null);
+  const [originalBpm2, setOriginalBpm2] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (originalBpm1 && originalBpm2) {
+      const averageBpm = (originalBpm1 + originalBpm2) / 2;
+      setBpm(averageBpm);
+    }
+  }, [originalBpm1, originalBpm2]);
+
 
   const handleSyncBpm = () => {
     const ch1 = channel1Ref.current;
@@ -92,7 +103,7 @@ export default function VideoMixProPage() {
     <div className="flex flex-col h-screen bg-background text-foreground font-body antialiased">
       <Header />
       <main className="flex-1 grid grid-cols-1 md:grid-cols-3 gap-6 p-6 items-start overflow-y-auto">
-        <VideoChannel ref={channel1Ref} id="1" onStreamReady={setStream1} />
+        <VideoChannel ref={channel1Ref} id="1" onStreamReady={setStream1} onBpmDetected={setOriginalBpm1} />
         <div className="flex flex-col gap-4 items-center h-full">
             <MixOutput
               stream1={stream1}
@@ -118,7 +129,7 @@ export default function VideoMixProPage() {
                 setCue2={setCue2}
             />
         </div>
-        <VideoChannel ref={channel2Ref} id="2" onStreamReady={setStream2} />
+        <VideoChannel ref={channel2Ref} id="2" onStreamReady={setStream2} onBpmDetected={setOriginalBpm2} />
       </main>
       <footer className="bg-card/70 border-t border-border backdrop-blur-sm">
         <div className="grid grid-cols-3 items-center p-4 max-w-7xl mx-auto">
