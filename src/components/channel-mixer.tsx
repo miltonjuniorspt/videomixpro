@@ -58,7 +58,7 @@ const VUBar = ({ level }: { level: number; }) => {
 
 const VolumeFader = ({ value, onChange, disabled }: { value: number; onChange: (v: number) => void; disabled?: boolean }) => {
     return (
-      <div className="relative w-14 h-48 flex justify-center py-2">
+      <div className="relative h-48 flex justify-center py-2">
         <Slider
           value={[value]}
           onValueChange={(v) => onChange(v[0])}
