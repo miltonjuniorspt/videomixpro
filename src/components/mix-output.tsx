@@ -14,7 +14,6 @@ interface MixOutputProps {
     videoFx2: VideoFxState;
     crossfader: number; // 0 (left) to 100 (right)
     transitionType: VideoTransitionType;
-    cinemaMode: boolean;
     textFxState: TextFxState;
     activeSample: { videoElement: HTMLVideoElement } | null;
 }
@@ -35,7 +34,6 @@ export const MixOutput = forwardRef<HTMLCanvasElement, MixOutputProps>(({
     videoFx2,
     crossfader, 
     transitionType, 
-    cinemaMode, 
     textFxState,
     activeSample,
 }, ref) => {
@@ -83,7 +81,7 @@ export const MixOutput = forwardRef<HTMLCanvasElement, MixOutputProps>(({
                 return { style1: { opacity: 1 - progress }, style2: { opacity: progress, clipPath: `polygon(0 0, 50% 0, 50% 50%, 100% 50%, 100% 100%, 50% 100%, 50% 50%, 0 50%)` } };
              case 'venetian-blinds':
                  return { style2: { clipPath: `inset(0 0 0 ${100 - (easedProgress * 100)}%)` } };
-            case 'bow-tie':
+             case 'bow-tie':
                  return { style2: { clipPath: `polygon(0 0, 100% 0, ${50 - easedProgress * 50}% 50%, 100% 100%, 0 100%, ${50 - (1-easedProgress) * 50}% 50%)` } };
             case 'barn-doors':
                 return { style2: { clipPath: `inset(0 ${50 - easedProgress * 50}% 0 ${50 - easedProgress * 50}%)` } };
@@ -168,14 +166,6 @@ export const MixOutput = forwardRef<HTMLCanvasElement, MixOutputProps>(({
                 ctx.restore();
             }
             
-             if (cinemaMode) {
-                ctx.save();
-                ctx.fillStyle = 'black';
-                const barHeight = canvas.height * 0.12;
-                ctx.fillRect(0, 0, canvas.width, barHeight);
-                ctx.fillRect(0, canvas.height - barHeight, canvas.width, barHeight);
-                ctx.restore();
-            }
 
             animationFrameIdRef.current = requestAnimationFrame(renderFrame);
         };
@@ -188,7 +178,7 @@ export const MixOutput = forwardRef<HTMLCanvasElement, MixOutputProps>(({
             }
         };
 
-    }, [crossfader, transitionType, cinemaMode, textFxState, activeSample, videoEl1, videoEl2, videoFx1, videoFx2]);
+    }, [crossfader, transitionType, textFxState, activeSample, videoEl1, videoEl2, videoFx1, videoFx2]);
 
 
     const hasVideo = !!videoEl1 || !!videoEl2;

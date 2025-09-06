@@ -26,8 +26,6 @@ interface MixerControlsProps {
   onSyncBpm: () => void;
   videoTransition: VideoTransitionType;
   onVideoTransitionChange: (type: VideoTransitionType) => void;
-  cinemaMode: boolean;
-  onCinemaModeChange: (value: boolean) => void;
   textFxState: TextFxState;
   onTextFxChange: (state: TextFxState) => void;
   isRecording: boolean;
@@ -47,8 +45,6 @@ export const MixerControls: FC<MixerControlsProps> = ({
     onSyncBpm,
     videoTransition,
     onVideoTransitionChange,
-    cinemaMode,
-    onCinemaModeChange,
     textFxState,
     onTextFxChange,
     isRecording,
@@ -73,10 +69,6 @@ export const MixerControls: FC<MixerControlsProps> = ({
                     <div className="flex items-center gap-2">
                         <Switch id="master-tempo" checked={masterTempo} onCheckedChange={onMasterTempoChange} />
                         <Label htmlFor="master-tempo">Master Tempo</Label>
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <Switch id="cinema-mode" checked={cinemaMode} onCheckedChange={onCinemaModeChange} />
-                        <Label htmlFor="cinema-mode">Modo Cinema</Label>
                     </div>
                 </div>
                 <Button variant="outline" onClick={onSyncBpm}><GitMerge className="mr-2 h-4 w-4"/> Sync BPM</Button>
