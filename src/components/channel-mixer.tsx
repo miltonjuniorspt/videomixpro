@@ -79,7 +79,7 @@ export function ChannelMixer({
 }: ChannelMixerProps) {
     return (
         <Card className="w-full max-w-md p-4 bg-gradient-to-b from-neutral-900 to-black backdrop-blur-sm shadow-2xl border border-black/50 rounded-xl">
-            <div className="grid grid-cols-[1fr_auto_1.2fr] items-start gap-4">
+            <div className="grid grid-cols-[1fr_auto_1.5fr] items-start gap-4">
                 {/* Channel 1 */}
                 <div className="flex flex-col items-center gap-3">
                     <Knob label="GAIN" value={gain1} onChange={setGain1} min={0} max={100} />
