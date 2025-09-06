@@ -8,12 +8,22 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
-import { Music, Video, Bookmark, Play, Pause, Square, Rewind } from 'lucide-react';
+import { Music, Video, Bookmark, Play, Pause, Square, Rewind, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { detectFirstBeat } from '@/ai/flows/detect-first-beat';
 
 interface VideoChannelProps {
   id: string;
   className?: string;
+}
+
+function fileToDataUri(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
 }
 
 export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
@@ -26,10 +36,13 @@ export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
     const videoRef = useRef<HTMLVideoElement>(null);
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const { toast } = useToast();
+    const [isDetectingBeat, setIsDetectingBeat] = useState(false);
+    const [firstBeatTime, setFirstBeatTime] = useState<number | null>(null);
 
     const handleVideoFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files ? e.target.files[0] : null;
         setVideoFile(file);
+        setFirstBeatTime(null); // Reset beat time when new video is loaded
     };
 
     const handleAudioFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -87,6 +100,55 @@ export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
             }
         }
     }
+
+    const handleBeatClick = async () => {
+      if (!videoFile) {
+        toast({
+          variant: "destructive",
+          title: "No Video",
+          description: "Please load a video first.",
+        });
+        return;
+      }
+
+      if (firstBeatTime !== null) {
+        if (videoRef.current) {
+          videoRef.current.currentTime = firstBeatTime;
+          videoRef.current.play();
+          setIsChannelPlaying(true);
+        }
+        return;
+      }
+      
+      setIsDetectingBeat(true);
+      try {
+        const videoDataUri = await fileToDataUri(videoFile);
+        const result = await detectFirstBeat({ videoDataUri });
+        const beatTime = result.beatTimestamp;
+
+        setFirstBeatTime(beatTime);
+        toast({
+          title: "Beat Detected!",
+          description: `First beat found at ${beatTime.toFixed(2)}s.`,
+        });
+
+        if (videoRef.current) {
+          videoRef.current.currentTime = beatTime;
+          videoRef.current.play();
+          setIsChannelPlaying(true);
+        }
+
+      } catch (error) {
+        console.error(error);
+        toast({
+          variant: "destructive",
+          title: "Beat Detection Failed",
+          description: "Could not analyze the video. Please try again.",
+        });
+      } finally {
+        setIsDetectingBeat(false);
+      }
+    };
 
     useEffect(() => {
         if (videoFile) {
@@ -151,7 +213,10 @@ export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
                     )}
                     <div className="grid grid-cols-4 gap-2">
                         <Button variant="outline" size="sm">Intro</Button>
-                        <Button variant="outline" size="sm">Beat</Button>
+                        <Button variant="outline" size="sm" onClick={handleBeatClick} disabled={isDetectingBeat}>
+                          {isDetectingBeat ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                          Beat
+                        </Button>
                         <Button variant="outline" size="sm">Voice</Button>
                         <Button variant="outline" size="sm">Break</Button>
                     </div>
