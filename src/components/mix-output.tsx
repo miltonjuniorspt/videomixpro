@@ -5,10 +5,13 @@ import { Monitor } from 'lucide-react';
 import type { VideoTransitionType } from './mixer-controls';
 import { cn } from '@/lib/utils';
 import { TextOverlay, type TextFxState } from './text-overlay';
+import type { VideoFxState } from './video-channel';
 
 interface MixOutputProps {
     videoEl1?: HTMLVideoElement | null;
     videoEl2?: HTMLVideoElement | null;
+    videoFx1: VideoFxState;
+    videoFx2: VideoFxState;
     crossfader: number; // 0 (left) to 100 (right)
     transitionType: VideoTransitionType;
     cinemaMode: boolean;
@@ -28,6 +31,8 @@ const FONT_FAMILY_MAP: Record<string, string> = {
 export const MixOutput = forwardRef<HTMLCanvasElement, MixOutputProps>(({ 
     videoEl1,
     videoEl2,
+    videoFx1,
+    videoFx2,
     crossfader, 
     transitionType, 
     cinemaMode, 
@@ -99,6 +104,9 @@ export const MixOutput = forwardRef<HTMLCanvasElement, MixOutputProps>(({
         }
     };
 
+    const getFxString = (fxState: VideoFxState) => {
+      return `brightness(${fxState.brightness}%) contrast(${fxState.contrast}%) saturate(${fxState.saturation}%)`;
+    }
 
     useEffect(() => {
         const canvas = canvasRef.current;
@@ -124,6 +132,7 @@ export const MixOutput = forwardRef<HTMLCanvasElement, MixOutputProps>(({
                 if (videoEl1 && videoEl1.readyState >= videoEl1.HAVE_CURRENT_DATA && !videoEl1.paused) {
                     ctx.save();
                     ctx.globalAlpha = style1?.opacity ?? 1;
+                    ctx.filter = getFxString(videoFx1);
                     ctx.drawImage(videoEl1, 0, 0, canvas.width, canvas.height);
                     ctx.restore();
                 }
@@ -131,6 +140,7 @@ export const MixOutput = forwardRef<HTMLCanvasElement, MixOutputProps>(({
                 if (videoEl2 && videoEl2.readyState >= videoEl2.HAVE_CURRENT_DATA && !videoEl2.paused) {
                     ctx.save();
                     ctx.globalAlpha = style2?.opacity ?? 1;
+                    ctx.filter = getFxString(videoFx2);
                     ctx.drawImage(videoEl2, 0, 0, canvas.width, canvas.height);
                     ctx.restore();
                 }
@@ -178,7 +188,7 @@ export const MixOutput = forwardRef<HTMLCanvasElement, MixOutputProps>(({
             }
         };
 
-    }, [crossfader, transitionType, cinemaMode, textFxState, activeSample, videoEl1, videoEl2]);
+    }, [crossfader, transitionType, cinemaMode, textFxState, activeSample, videoEl1, videoEl2, videoFx1, videoFx2]);
 
 
     const hasVideo = !!videoEl1 || !!videoEl2;

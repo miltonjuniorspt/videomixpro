@@ -12,11 +12,19 @@ import { Music, Video, Play, Pause, Square, Rewind, Loader2, RotateCcw, Timer } 
 import { useToast } from '@/hooks/use-toast';
 import { detectBPM } from '@/ai/flows/detect-bpm';
 
+
+export interface VideoFxState {
+    brightness: number;
+    contrast: number;
+    saturation: number;
+}
+
 interface VideoChannelProps {
   id: string;
   className?: string;
   onStreamReady: (stream: MediaStream | null) => void;
   onBpmDetected: (bpm: number | null) => void;
+  onFxChange: (fxState: VideoFxState) => void;
   audioContext: AudioContext | null;
 }
 
@@ -45,6 +53,7 @@ export interface VideoChannelHandle {
   getVideoFileName: () => string | undefined;
   getVideoFile: () => File | null;
   getVideoElement: () => HTMLVideoElement | null;
+  getVideoFxState: () => VideoFxState;
 }
 
 const LOW_FREQ = 250;
@@ -66,7 +75,7 @@ function fileToDataUri(file: File): Promise<string> {
     });
 }
 
-export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle, VideoChannelProps>(({ id, className, onStreamReady, onBpmDetected, audioContext }, ref) => {
+export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle, VideoChannelProps>(({ id, className, onStreamReady, onBpmDetected, onFxChange, audioContext }, ref) => {
     const [videoFile, setVideoFile] = useState<File | null>(null);
     const [audioFile, setAudioFile] = useState<File | null>(null);
     const [pitch, setPitch] = useState(0);
@@ -99,6 +108,10 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
     const filterNodeRef = useRef<BiquadFilterNode | null>(null);
     const finalNodeRef = useRef<AudioNode | null>(null);
 
+
+    useEffect(() => {
+      onFxChange({ brightness, contrast, saturation });
+    }, [brightness, contrast, saturation, onFxChange]);
 
     const setupAudioContext = () => {
         if (!videoRef.current || !audioContext) return;
@@ -227,6 +240,7 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
       getVideoFileName: () => videoFile?.name,
       getVideoFile: () => videoFile,
       getVideoElement: () => videoRef.current,
+      getVideoFxState: () => ({ brightness, contrast, saturation }),
     }));
 
 
@@ -439,15 +453,12 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
                             }}
                             onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
                             className="w-full h-full object-contain rounded-md"
-                            style={{
-                                filter: `brightness(${brightness}%) contrast(${contrast}%) saturate(${saturation}%)`
-                            }}
                         />
                     ) : (
                         <Video className="w-12 h-12 text-muted-foreground" />
                     )}
                 </div>
-
+                
                 <div className="grid gap-2 border rounded-lg p-3">
                     <div className="grid grid-cols-4 items-center gap-4">
                         <Label htmlFor={`brightness-${id}`} className="text-right">Brilho</Label>
@@ -598,7 +609,3 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
     );
 });
 VideoChannel.displayName = 'VideoChannel';
-
-    
-
-    

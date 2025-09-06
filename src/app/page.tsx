@@ -11,6 +11,7 @@ import { MixOutput } from '@/components/mix-output';
 import type { TextFxState } from '@/components/text-overlay';
 import { useToast } from '@/hooks/use-toast';
 import type { VideoTransitionType } from '@/components/mixer-controls';
+import type { VideoFxState } from '@/components/video-channel';
 
 const NUM_PADS = 16;
 
@@ -51,6 +52,9 @@ export default function VideoMixProPage() {
   
   const [originalBpm1, setOriginalBpm1] = useState<number | null>(null);
   const [originalBpm2, setOriginalBpm2] = useState<number | null>(null);
+  
+  const [videoFx1, setVideoFx1] = useState<VideoFxState>({ brightness: 100, contrast: 100, saturation: 100 });
+  const [videoFx2, setVideoFx2] = useState<VideoFxState>({ brightness: 100, contrast: 100, saturation: 100 });
 
   // Recording state
   const [isRecording, setIsRecording] = useState(false);
@@ -89,13 +93,13 @@ export default function VideoMixProPage() {
     samplePlayerRefs.current.forEach((player, index) => {
         if (player && !sampleAudioNodes.current[index]) {
             try {
-                // Ensure player is loaded enough to create a source
-                if (player.readyState > 0) {
-                    const source = audioCtx.createMediaElementSource(player);
-                    source.connect(audioCtx.destination); // Play through speakers
-                    source.connect(destination);       // Connect to recording destination
-                    sampleAudioNodes.current[index] = source;
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
                 }
+                const source = audioCtx.createMediaElementSource(player);
+                source.connect(audioCtx.destination); // Play through speakers
+                source.connect(destination);       // Connect to recording destination
+                sampleAudioNodes.current[index] = source;
             } catch (error) {
                 // This can happen if the element is not ready, we'll retry on next render.
                 console.warn(`Could not connect audio for sample player ${index}:`, error);
@@ -382,6 +386,7 @@ export default function VideoMixProPage() {
           id="1"
           onStreamReady={setStream1}
           onBpmDetected={setOriginalBpm1}
+          onFxChange={setVideoFx1}
           audioContext={audioContextRef.current}
         />
         <div className="flex flex-col gap-4 items-center h-full">
@@ -390,6 +395,8 @@ export default function VideoMixProPage() {
                 ref={outputCanvasRef}
                 videoEl1={channel1Ref.current?.getVideoElement()}
                 videoEl2={channel2Ref.current?.getVideoElement()}
+                videoFx1={videoFx1}
+                videoFx2={videoFx2}
                 crossfader={crossfader}
                 transitionType={videoTransition}
                 cinemaMode={cinemaMode}
@@ -430,6 +437,7 @@ export default function VideoMixProPage() {
           id="2"
           onStreamReady={setStream2}
           onBpmDetected={setOriginalBpm2}
+          onFxChange={setVideoFx2}
           audioContext={audioContextRef.current}
         />
       </main>
