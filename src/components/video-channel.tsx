@@ -59,7 +59,7 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
     const [audioFile, setAudioFile] = useState<File | null>(null);
     const [pitch, setPitch] = useState(0);
     const [pitchRange, setPitchRange] = useState(16);
-    const [isChannelPlaying, setIsChannelPlaying]_useState(false);
+    const [isChannelPlaying, setIsChannelPlaying] = useState(false);
     const videoRef = useRef<HTMLVideoElement>(null);
     const { toast } = useToast();
     const [cuePoints, setCuePoints] = useState<CuePoints>({ intro: null, beat: null, voice: null, break: null });
@@ -152,6 +152,7 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
       },
       setGain: (gain: number) => {
         if (eqGainNodeRef.current) {
+            // Map 0-100 to 0-2x volume, with 50 as 1x
             eqGainNodeRef.current.gain.value = gain / 50; 
         }
       },
