@@ -4,7 +4,7 @@ import type { FC } from 'react';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
-import { GitMerge, Radio } from 'lucide-react';
+import { GitMerge, Loader2, Radio } from 'lucide-react';
 import { AutomatedMixingDialog } from './automated-mixing-dialog';
 import { AutomatedBpmDialog } from './automated-bpm-dialog';
 import { Slider } from './ui/slider';
@@ -31,6 +31,7 @@ interface MixerControlsProps {
   onTextFxChange: (state: TextFxState) => void;
   isRecording: boolean;
   onRecToggle: () => void;
+  isRendering: boolean;
 }
 
 export const MixerControls: FC<MixerControlsProps> = ({ 
@@ -48,7 +49,8 @@ export const MixerControls: FC<MixerControlsProps> = ({
     textFxState,
     onTextFxChange,
     isRecording,
-    onRecToggle
+    onRecToggle,
+    isRendering,
 }) => {
     return (
         <div className="flex flex-col gap-4 w-full max-w-4xl items-center">
@@ -104,8 +106,10 @@ export const MixerControls: FC<MixerControlsProps> = ({
                         !isRecording && "bg-muted-foreground hover:bg-destructive/90"
                     )}
                     onClick={onRecToggle}
+                    disabled={isRendering}
                     >
-                    <Radio className="mr-2 h-4 w-4" /> REC
+                    {isRendering ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Radio className="mr-2 h-4 w-4" />}
+                    {isRendering ? '...' : 'REC'}
                 </Button>
             </div>
         </div>

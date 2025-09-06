@@ -8,6 +8,7 @@ import { MixerControls } from '@/components/mixer-controls';
 import { ChannelMixer } from '@/components/channel-mixer';
 import { MixOutput } from '@/components/mix-output';
 import type { TextFxState } from '@/components/text-overlay';
+import { useToast } from '@/hooks/use-toast';
 
 export default function VideoMixProPage() {
   const [isPlaying, setIsPlaying] = useState(false);
@@ -47,8 +48,10 @@ export default function VideoMixProPage() {
 
   // Recording state
   const [isRecording, setIsRecording] = useState(false);
+  const [isRendering, setIsRendering] = useState(false);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const recordedChunksRef = useRef<Blob[]>([]);
+  const { toast } = useToast();
 
   // Audio Context
   const audioContextRef = useRef<AudioContext | null>(null);
@@ -179,6 +182,12 @@ export default function VideoMixProPage() {
     };
 
     mediaRecorderRef.current.onstop = () => {
+      setIsRendering(true);
+      toast({
+        title: 'Renderizando vídeo...',
+        description: 'Por favor, aguarde enquanto o arquivo é preparado.',
+      });
+
       const blob = new Blob(recordedChunksRef.current, { type: 'video/mp4' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -189,12 +198,13 @@ export default function VideoMixProPage() {
       a.click();
       window.URL.revokeObjectURL(url);
       recordedChunksRef.current = [];
+      setIsRendering(false);
     };
 
     recordedChunksRef.current = [];
     mediaRecorderRef.current.start();
     setIsRecording(true);
-  }, []);
+  }, [toast]);
 
   const stopRecording = useCallback(() => {
     mediaRecorderRef.current?.stop();
@@ -305,6 +315,7 @@ export default function VideoMixProPage() {
                     onTextFxChange={setTextFxState}
                     isRecording={isRecording}
                     onRecToggle={handleToggleRecording}
+                    isRendering={isRendering}
                 />
             </div>
             <div className="flex justify-end">
