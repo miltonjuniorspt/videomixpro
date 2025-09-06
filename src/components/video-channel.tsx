@@ -8,8 +8,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
-import { Music, Video, Play, Pause, Square, Rewind } from 'lucide-react';
+import { Music, Video, Play, Pause, Square, Rewind, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { detectBPM } from '@/ai/flows/detect-bpm';
 
 interface VideoChannelProps {
   id: string;
@@ -22,6 +23,15 @@ type CuePoints = {
   voice: number | null;
   break: number | null;
 };
+
+function fileToDataUri(file: File): Promise<string> {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result as string);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+}
 
 export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
     const [videoFile, setVideoFile] = useState<File | null>(null);
@@ -36,13 +46,38 @@ export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
     const [duration, setDuration] = useState(0);
     const [currentTime, setCurrentTime] = useState(0);
     const waveformContainerRef = useRef<HTMLDivElement>(null);
+    const [bpm, setBpm] = useState<number | null>(null);
+    const [isDetectingBpm, setIsDetectingBpm] = useState(false);
 
     const handleVideoFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files ? e.target.files[0] : null;
-        setVideoFile(file);
-        // Reset cue points when a new video is loaded
-        setCuePoints({ intro: null, beat: null, voice: null, break: null });
+        if (file) {
+            setVideoFile(file);
+            // Reset states for new video
+            setCuePoints({ intro: null, beat: null, voice: null, break: null });
+            setBpm(null);
+            handleBpmDetection(file);
+        }
     };
+
+    const handleBpmDetection = async (file: File) => {
+        setIsDetectingBpm(true);
+        try {
+            const videoDataUri = await fileToDataUri(file);
+            const result = await detectBPM({ videoDataUri });
+            setBpm(result.bpm);
+        } catch (error) {
+            console.error('BPM detection failed:', error);
+            toast({
+                variant: 'destructive',
+                title: 'Falha na Detecção de BPM',
+                description: 'Não foi possível analisar o BPM do vídeo.',
+            });
+        } finally {
+            setIsDetectingBpm(false);
+        }
+    };
+
 
     const handleAudioFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         setAudioFile(e.target.files ? e.target.files[0] : null);
@@ -234,6 +269,19 @@ export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
                             cue !== null && (
                                 <div key={index} className="absolute top-0 h-full w-0.5 bg-blue-400" style={{ left: `${(cue / duration) * 100}%` }}></div>
                             )
+                        )}
+                    </div>
+                    <div className="flex justify-center items-center h-8">
+                        {isDetectingBpm ? (
+                            <div className="flex items-center gap-2 text-muted-foreground">
+                                <Loader2 className="h-4 w-4 animate-spin" />
+                                <span>Analisando BPM...</span>
+                            </div>
+                        ) : bpm !== null && (
+                            <div className="text-center">
+                                <span className="text-2xl font-bold font-mono text-primary">{bpm.toFixed(2)}</span>
+                                <p className="text-xs text-muted-foreground">BPM</p>
+                            </div>
                         )}
                     </div>
                 </div>
