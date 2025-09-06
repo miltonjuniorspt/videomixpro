@@ -125,11 +125,11 @@ export const MixerControls: FC<MixerControlsProps> = ({
                     thumbClassName="h-5 w-3 rounded-none bg-neutral-500 border-neutral-400"
                 />
             </div>
-            <div className="w-full grid grid-cols-2 items-start justify-center gap-4 pt-2">
-                <Card className="w-full p-2 bg-card/50">
+            <div className="w-full grid grid-cols-3 items-start justify-center gap-4 pt-2">
+                <Card className="w-full p-2 bg-card/50 col-span-2">
                     <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground px-1">VIDEO FX</Label>
                     <ScrollArea className="h-40 mt-2">
-                        <div className="grid grid-cols-6 gap-1 pr-4">
+                        <div className="grid grid-cols-8 gap-1 pr-4">
                             {videoFxButtons.map((fx) => (
                                 <Button
                                 key={fx.type}
