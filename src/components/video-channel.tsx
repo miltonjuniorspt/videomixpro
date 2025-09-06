@@ -11,6 +11,7 @@ import { Slider } from '@/components/ui/slider';
 import { Music, Video, Play, Pause, Square, Rewind, Loader2, RotateCcw, Timer } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { detectBPM } from '@/ai/flows/detect-bpm';
+import { Knob } from './knob';
 
 
 export interface VideoFxState {
@@ -359,7 +360,6 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
         } else {
             const newTime = video.currentTime;
             setCuePoints(prev => ({ ...prev, [cue]: newTime }));
-            toast({ title: `Cue point set for ${cue} at ${newTime.toFixed(2)}s.` });
         }
     };
 
@@ -424,19 +424,15 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
             setIsSlowingToZero(true);
         }
     }
-    
-    const resetVideoFx = () => {
-        setBrightness(100);
-        setContrast(100);
-        setSaturation(100);
-    };
 
     return (
         <Card className={cn("flex flex-col shadow-lg", className)}>
-            <CardHeader className="flex-row items-center justify-between p-4">
+            <CardHeader className="flex-row items-center justify-between p-4 space-y-0">
                 <CardTitle>Channel {id}</CardTitle>
-                <div className="flex items-center gap-2">
-                    <div className="text-xs font-mono bg-muted px-2 py-1 rounded-md">{formatTime(currentTime)} / {formatTime(duration)}</div>
+                <div className="flex items-center gap-4">
+                    <Knob label="Brilho" value={brightness} onChange={setBrightness} min={0} max={200} />
+                    <Knob label="Contraste" value={contrast} onChange={setContrast} min={0} max={200} />
+                    <Knob label="Saturação" value={saturation} onChange={setSaturation} min={0} max={200} />
                 </div>
             </CardHeader>
             <CardContent className="flex-1 flex flex-col gap-4 p-4 pt-0">
@@ -452,52 +448,12 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
                               setDuration(e.currentTarget.duration);
                             }}
                             onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
-                            className="w-full h-full object-contain rounded-md"
+                            className="w-full h-full object-cover rounded-md"
                         />
                     ) : (
                         <Video className="w-12 h-12 text-muted-foreground" />
                     )}
                 </div>
-                
-                <div className="grid gap-2 border rounded-lg p-3">
-                    <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor={`brightness-${id}`} className="text-right">Brilho</Label>
-                        <Slider
-                            id={`brightness-${id}`}
-                            value={[brightness]}
-                            onValueChange={(v) => setBrightness(v[0])}
-                            max={200}
-                            step={1}
-                            className="col-span-3"
-                        />
-                    </div>
-                    <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor={`contrast-${id}`} className="text-right">Contraste</Label>
-                        <Slider
-                            id={`contrast-${id}`}
-                            value={[contrast]}
-                            onValueChange={(v) => setContrast(v[0])}
-                            max={200}
-                            step={1}
-                            className="col-span-3"
-                        />
-                    </div>
-                    <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor={`saturation-${id}`} className="text-right">Saturação</Label>
-                        <Slider
-                            id={`saturation-${id}`}
-                            value={[saturation]}
-                            onValueChange={(v) => setSaturation(v[0])}
-                            max={200}
-                            step={1}
-                            className="col-span-3"
-                        />
-                    </div>
-                    <Button variant="outline" size="sm" onClick={resetVideoFx} className='mt-2 w-full'>
-                        Reset
-                    </Button>
-                </div>
-
 
                 <div className="space-y-4">
                     <div className="grid grid-cols-2 gap-2">
@@ -590,7 +546,8 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
                             )
                         )}
                     </div>
-                    <div className="flex justify-center items-center h-8">
+                    <div className="flex justify-between items-center h-8">
+                         <div className="text-xs font-mono bg-muted px-2 py-1 rounded-md">{formatTime(currentTime)} / {formatTime(duration)}</div>
                         {isDetectingBpm ? (
                             <div className="flex items-center gap-2 text-muted-foreground">
                                 <Loader2 className="h-4 w-4 animate-spin" />
