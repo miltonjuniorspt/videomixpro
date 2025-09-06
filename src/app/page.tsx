@@ -16,7 +16,7 @@ export default function VideoMixProPage() {
   const [volume1, setVolume1] = useState(80);
   const [volume2, setVolume2] = useState(80);
   const [eq1, setEq1] = useState({ high: 0, mid: 0, low: 0 });
-  const [eq2, setEq2] = useState({ high: 0, mid: 0, low: 0 });
+  const [eq2, setEq2] = useState({ high: 0-100, mid: 0, low: 0 });
   const [gain1, setGain1] = useState(50);
   const [gain2, setGain2] = useState(50);
   const [cue1, setCue1] = useState(false);
@@ -27,6 +27,25 @@ export default function VideoMixProPage() {
 
   const channel1Ref = useRef<VideoChannelHandle>(null);
   const channel2Ref = useRef<VideoChannelHandle>(null);
+
+  const handleSyncBpm = () => {
+    const ch1 = channel1Ref.current;
+    const ch2 = channel2Ref.current;
+
+    const ch1Bpm = ch1?.getOriginalBpm();
+    const ch2Bpm = ch2?.getOriginalBpm();
+
+    if (ch1Bpm && ch1?.setPitch) {
+        const newPitch = ((bpm / ch1Bpm) - 1) * 100;
+        ch1.setPitch(newPitch);
+    }
+
+    if (ch2Bpm && ch2?.setPitch) {
+        const newPitch = ((bpm / ch2Bpm) - 1) * 100;
+        ch2.setPitch(newPitch);
+    }
+  };
+
 
   useEffect(() => {
     channel1Ref.current?.setVolume(volume1);
@@ -113,6 +132,7 @@ export default function VideoMixProPage() {
                     onMasterTempoChange={setMasterTempo} 
                     crossfader={crossfader}
                     onCrossfaderChange={setCrossfader}
+                    onSyncBpm={handleSyncBpm}
                 />
             </div>
             <div className="flex justify-end">

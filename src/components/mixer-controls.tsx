@@ -15,6 +15,7 @@ interface MixerControlsProps {
   onMasterTempoChange: (value: boolean) => void;
   crossfader: number;
   onCrossfaderChange: (value: number) => void;
+  onSyncBpm: () => void;
 }
 
 export const MixerControls: FC<MixerControlsProps> = ({ 
@@ -23,6 +24,7 @@ export const MixerControls: FC<MixerControlsProps> = ({
     onMasterTempoChange, 
     crossfader, 
     onCrossfaderChange,
+    onSyncBpm,
 }) => {
     return (
         <div className="flex flex-col gap-4 w-full max-w-md items-center">
@@ -35,7 +37,7 @@ export const MixerControls: FC<MixerControlsProps> = ({
                     <Switch id="master-tempo" checked={masterTempo} onCheckedChange={onMasterTempoChange} />
                     <Label htmlFor="master-tempo">Master Tempo</Label>
                 </div>
-                <Button variant="outline"><GitMerge className="mr-2 h-4 w-4"/> Sync BPM</Button>
+                <Button variant="outline" onClick={onSyncBpm}><GitMerge className="mr-2 h-4 w-4"/> Sync BPM</Button>
                 <div className="flex items-center gap-2 border-l border-border pl-4">
                     <AutomatedMixingDialog />
                     <AutomatedBpmDialog />

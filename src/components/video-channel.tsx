@@ -35,6 +35,8 @@ export interface VideoChannelHandle {
   setEq: (eq: EqState) => void;
   setGain: (gain: number) => void;
   setFilter: (value: number) => void;
+  getOriginalBpm: () => number | null;
+  setPitch: (pitch: number) => void;
 }
 
 const LOW_FREQ = 250;
@@ -195,7 +197,12 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
             }
           }
         }
-      }
+      },
+      getOriginalBpm: () => originalBpm,
+      setPitch: (newPitch: number) => {
+        setIsSlowingToZero(false);
+        setPitch(newPitch);
+      },
     }));
 
 
