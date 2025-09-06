@@ -5,7 +5,6 @@ import { Monitor } from 'lucide-react';
 import type { VideoTransitionType } from './mixer-controls';
 import { cn } from '@/lib/utils';
 import { TextOverlay, type TextFxState } from './text-overlay';
-import type { Sample } from './mpc-sampler';
 
 interface MixOutputProps {
     videoEl1?: HTMLVideoElement | null;
@@ -14,7 +13,7 @@ interface MixOutputProps {
     transitionType: VideoTransitionType;
     cinemaMode: boolean;
     textFxState: TextFxState;
-    activeSample: Sample | null;
+    activeSample: { videoElement: HTMLVideoElement } | null;
 }
 
 const FONT_FAMILY_MAP: Record<string, string> = {
@@ -115,9 +114,9 @@ export const MixOutput = forwardRef<HTMLCanvasElement, MixOutputProps>(({
             ctx.fillStyle = 'black';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            const sampleVideoEl = activeSample?.channelId === '1' ? videoEl1 : videoEl2;
-
-            if (activeSample && sampleVideoEl && sampleVideoEl.readyState >= sampleVideoEl.HAVE_CURRENT_DATA && !sampleVideoEl.paused) {
+            const sampleVideoEl = activeSample?.videoElement;
+            
+            if (sampleVideoEl && sampleVideoEl.readyState >= sampleVideoEl.HAVE_CURRENT_DATA && !sampleVideoEl.paused) {
                 ctx.drawImage(sampleVideoEl, 0, 0, canvas.width, canvas.height);
             } else {
                  const { style1, style2 } = getTransitionStyles();

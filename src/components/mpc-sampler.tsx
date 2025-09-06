@@ -5,7 +5,7 @@ import { Card } from "./ui/card";
 import { cn } from "@/lib/utils";
 
 export interface Sample {
-    channelId: '1' | '2';
+    padIndex: number;
     cueTime: number;
     videoName: string;
 }
@@ -22,36 +22,53 @@ const Pad = ({
     sample,
     onSet,
     onTrigger,
+    onClear,
 }: { 
     label: string, 
     sample?: Sample,
     onSet: () => void,
     onTrigger: () => void,
+    onClear: () => void
 }) => {
     const [isActive, setIsActive] = useState(false);
 
     const handleLeftClick = () => {
-        onTrigger();
-        setIsActive(true);
-        setTimeout(() => setIsActive(false), 150); // Visual feedback
+        if (sample) {
+            onTrigger();
+            setIsActive(true);
+            setTimeout(() => setIsActive(false), 150); // Visual feedback
+        }
     };
 
     const handleRightClick = (e: React.MouseEvent) => {
         e.preventDefault(); // Prevent browser context menu
-        onSet();
+        if (sample) {
+            onClear();
+        } else {
+            onSet();
+        }
+    };
+    
+    const handleContextMenu = (e: React.MouseEvent) => {
+        e.preventDefault();
+        if (sample) {
+            onClear();
+        } else {
+            onSet();
+        }
     };
 
     return (
         <button
             onClick={handleLeftClick}
-            onContextMenu={handleRightClick}
+            onContextMenu={handleContextMenu}
             className={cn(
                 "aspect-square w-full h-full p-0 flex flex-col justify-end items-end rounded-lg bg-neutral-700 hover:bg-neutral-600 border-b-4 border-neutral-900 active:border-b-0 active:translate-y-1 transition-all duration-75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
                 isActive && "bg-primary border-b-2 border-primary/50 translate-y-0.5",
                 sample && "bg-blue-800 hover:bg-blue-700 border-blue-950"
             )}
         >
-            {sample && <span className="text-xs font-bold text-white absolute top-2 left-2">CH{sample.channelId}</span>}
+            {sample && <span className="text-xs font-bold text-white absolute top-2 left-2 truncate w-full text-left px-2">{sample.videoName}</span>}
             <span className="text-xs font-mono text-neutral-400 p-2">{label}</span>
         </button>
     )
@@ -75,6 +92,7 @@ export function MpcSampler({ samples, onSetSample, onTriggerSample, onClearSampl
                         sample={samples[label]}
                         onSet={() => onSetSample(label)}
                         onTrigger={() => onTriggerSample(label)}
+                        onClear={() => onClearSample(label)}
                     />
                 ))}
             </div>

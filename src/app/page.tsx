@@ -12,6 +12,8 @@ import type { TextFxState } from '@/components/text-overlay';
 import { useToast } from '@/hooks/use-toast';
 import type { VideoTransitionType } from '@/components/mixer-controls';
 
+const NUM_PADS = 16;
+
 export default function VideoMixProPage() {
   const [isPlaying, setIsPlaying] = useState(false);
   const [bpm, setBpm] = useState(120.00);
@@ -63,13 +65,33 @@ export default function VideoMixProPage() {
   
   // MPC Sampler State
   const [samples, setSamples] = useState<Record<string, Sample>>({});
-  const [activeSampleOutput, setActiveSampleOutput] = useState<Sample | null>(null);
+  const [activeSampleOutput, setActiveSampleOutput] = useState<{videoElement: HTMLVideoElement} | null>(null);
+  
+  const samplePlayerRefs = useRef<(HTMLVideoElement | null)[]>([]);
+  const sampleAudioNodes = useRef<(MediaElementAudioSourceNode | null)[]>([]);
 
 
   useEffect(() => {
     // Initialize the master AudioContext
-    audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
-    mediaStreamDestinationRef.current = audioContextRef.current.createMediaStreamDestination();
+    if (!audioContextRef.current) {
+        audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
+        mediaStreamDestinationRef.current = audioContextRef.current.createMediaStreamDestination();
+    }
+
+    // Connect sample players to audio context
+    if (audioContextRef.current && mediaStreamDestinationRef.current) {
+        const audioCtx = audioContextRef.current;
+        const destination = mediaStreamDestinationRef.current;
+        
+        samplePlayerRefs.current.forEach((player, index) => {
+            if (player && !sampleAudioNodes.current[index]) {
+                const source = audioCtx.createMediaElementSource(player);
+                source.connect(audioCtx.destination); // Play through speakers
+                source.connect(destination);       // Connect to recording destination
+                sampleAudioNodes.current[index] = source;
+            }
+        });
+    }
   }, []);
 
   // Connect channel outputs to the master destination
@@ -242,70 +264,65 @@ export default function VideoMixProPage() {
 
 
   const handleSetSample = (padId: string) => {
+    let activeChannelRef: React.RefObject<VideoChannelHandle> | null = null;
     const video1File = channel1Ref.current?.getVideoFile();
     const video2File = channel2Ref.current?.getVideoFile();
 
-    let activeChannelId: '1' | '2' | null = null;
-    let channelRef: React.RefObject<VideoChannelHandle> | null = null;
-    
     if (video1File && !video2File) {
-        activeChannelId = '1';
-        channelRef = channel1Ref;
+        activeChannelRef = channel1Ref;
     } else if (!video1File && video2File) {
-        activeChannelId = '2';
-        channelRef = channel2Ref;
+        activeChannelRef = channel2Ref;
     } else if (video1File && video2File) {
-        activeChannelId = crossfader < 50 ? '1' : '2';
-        channelRef = activeChannelId === '1' ? channel1Ref : channel2Ref;
+        activeChannelRef = crossfader < 50 ? channel1Ref : channel2Ref;
     } else {
       toast({ variant: 'destructive', title: 'Nenhum vídeo carregado', description: 'Carregue um vídeo em um dos canais para criar um sample.' });
       return;
     }
 
-    if (samples[padId] && samples[padId].channelId === activeChannelId && samples[padId].videoName === channelRef.current?.getVideoFileName()) {
-        handleClearSample(padId);
+    const videoFile = activeChannelRef.current?.getVideoFile();
+    const currentTime = activeChannelRef.current?.getCurrentTime();
+    const padIndex = parseInt(padId.split(' ')[1]) - 1;
+    const samplePlayer = samplePlayerRefs.current[padIndex];
+
+    if (!videoFile || typeof currentTime === 'undefined' || !samplePlayer) {
+        toast({ variant: 'destructive', title: 'Erro ao criar sample', description: 'Não foi possível obter os dados do vídeo.' });
         return;
     }
 
-    const currentTime = channelRef.current?.getCurrentTime();
-    const videoName = channelRef.current?.getVideoFileName();
-
-    if (typeof currentTime !== 'number' || !videoName) {
-        toast({ variant: 'destructive', title: 'Vídeo não carregado', description: `Carregue um vídeo no canal ${activeChannelId} primeiro.` });
-        return;
-    }
+    const objectURL = URL.createObjectURL(videoFile);
+    samplePlayer.src = objectURL;
     
     setSamples(prev => ({
         ...prev,
-        [padId]: { channelId: activeChannelId as '1' | '2', cueTime: currentTime, videoName: videoName }
+        [padId]: { cueTime: currentTime, videoName: videoFile.name, padIndex }
     }));
 
-    toast({ title: 'Sample Definido!', description: `${padId} atribuído ao vídeo "${videoName}" em ${currentTime.toFixed(2)}s.`});
+    toast({ title: 'Sample Definido!', description: `${padId} atribuído ao vídeo "${videoFile.name}" em ${currentTime.toFixed(2)}s.`});
   };
 
   const handleTriggerSample = (padId: string) => {
     const sample = samples[padId];
     if (!sample) return;
 
-    const channelRef = sample.channelId === '1' ? channel1Ref : channel2Ref;
-    
-    if (channelRef.current?.getVideoFileName() !== sample.videoName) {
+    const samplePlayer = samplePlayerRefs.current[sample.padIndex];
+    if (!samplePlayer || !samplePlayer.src) {
          toast({
             variant: 'destructive',
-            title: 'Vídeo Original Não Carregado',
-            description: `O vídeo do sample "${sample.videoName}" não está no Canal ${sample.channelId}.`
+            title: 'Erro no Sample',
+            description: `O vídeo do sample não está carregado.`
         });
         return;
     }
-
-    channelRef.current?.seekTo(sample.cueTime);
-    channelRef.current?.play();
-    setActiveSampleOutput(sample);
-
+    
+    samplePlayer.currentTime = sample.cueTime;
+    samplePlayer.play();
+    setActiveSampleOutput({ videoElement: samplePlayer });
 
     setTimeout(() => {
-        channelRef.current?.pause();
-        setActiveSampleOutput(null);
+        samplePlayer.pause();
+        if (activeSampleOutput?.videoElement === samplePlayer) {
+            setActiveSampleOutput(null);
+        }
     }, 8000);
   };
 
@@ -313,6 +330,13 @@ export default function VideoMixProPage() {
       const sample = samples[padId];
       if (!sample) return;
       
+      const samplePlayer = samplePlayerRefs.current[sample.padIndex];
+      if (samplePlayer) {
+          samplePlayer.pause();
+          samplePlayer.removeAttribute('src');
+          samplePlayer.load();
+      }
+
       const newSamples = {...samples};
       delete newSamples[padId];
       setSamples(newSamples);
@@ -324,6 +348,19 @@ export default function VideoMixProPage() {
   return (
     <div className="flex flex-col h-screen bg-background text-foreground font-body antialiased">
       <Header />
+
+      {/* Hidden Sample Players */}
+      <div className="hidden">
+          {Array.from({ length: NUM_PADS }).map((_, i) => (
+              <video 
+                  key={i} 
+                  ref={el => samplePlayerRefs.current[i] = el}
+                  crossOrigin="anonymous"
+                  muted // Mute here, audio is handled by Web Audio API
+              />
+          ))}
+      </div>
+
       <main className="flex-1 grid grid-cols-1 md:grid-cols-3 gap-6 p-6 items-start overflow-y-auto">
         <VideoChannel
           ref={channel1Ref}
