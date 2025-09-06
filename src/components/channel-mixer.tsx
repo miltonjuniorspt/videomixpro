@@ -65,7 +65,7 @@ const VolumeFader = ({ value, onChange, disabled }: { value: number; onChange: (
           orientation="vertical"
           disabled={disabled}
           className="w-full h-full [&>span:first-child]:bg-transparent"
-          thumbClassName="h-6 w-8 rounded-sm bg-neutral-900 border-t-4 border-neutral-100 shadow-md cursor-pointer block ring-offset-0 focus-visible:ring-1 focus-visible:ring-primary/50"
+          thumbClassName="h-6 w-8 rounded-none bg-neutral-900 border-t-4 border-neutral-100 shadow-md cursor-pointer block ring-offset-0 focus-visible:ring-1 focus-visible:ring-primary/50"
         />
       </div>
     );
@@ -94,7 +94,7 @@ export function ChannelMixer({
                         <VUBar level={volume1} />
                         <VUBar level={volume2} />
                      </div>
-                    <div className="grid grid-cols-2 gap-2">
+                    <div className="flex gap-2">
                         <div className="flex flex-col items-center gap-2">
                              <VolumeFader value={volume1} onChange={setVolume1} />
                             <Button variant={cue1 ? "default" : "outline"} size="icon" onClick={() => setCue1(!cue1)} className="h-9 w-9 border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
