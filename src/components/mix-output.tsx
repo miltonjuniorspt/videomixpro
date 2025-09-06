@@ -16,6 +16,8 @@ interface MixOutputProps {
 export function MixOutput({ stream1, stream2, crossfader, transitionType, cinemaMode }: MixOutputProps) {
     const output1Ref = useRef<HTMLVideoElement>(null);
     const output2Ref = useRef<HTMLVideoElement>(null);
+    const ftbRef = useRef<HTMLDivElement>(null);
+
 
     useEffect(() => {
         const output1 = output1Ref.current;
@@ -38,6 +40,7 @@ export function MixOutput({ stream1, stream2, crossfader, transitionType, cinema
 
     const getTransitionStyles = () => {
         const progress = crossfader / 100; // 0 to 1
+        const easedProgress = 0.5 - 0.5 * Math.cos(progress * Math.PI); // Ease in-out
         
         switch (transitionType) {
             case 'wipe':
@@ -52,15 +55,50 @@ export function MixOutput({ stream1, stream2, crossfader, transitionType, cinema
                 };
             case 'slide':
                  return {
-                    style1: { transform: `translateX(${-100 * progress}%)` },
-                    style2: { transform: `translateX(${100 * (1 - progress)}%)` }
+                    style1: { transform: `translateX(${-100 * easedProgress}%)` },
+                    style2: { transform: `translateX(${100 * (1 - easedProgress)}%)` }
                 };
             case 'zoom':
                  return {
-                    style1: { transform: `scale(${1 - progress * 0.5})`, opacity: 1 - progress },
-                    style2: { transform: `scale(${0.5 + progress * 0.5})`, opacity: progress }
+                    style1: { transform: `scale(${1 - easedProgress * 0.5})`, opacity: 1 - progress },
+                    style2: { transform: `scale(${0.5 + easedProgress * 0.5})`, opacity: progress }
                 };
+            case 'iris':
+                return {
+                    style1: {},
+                    style2: { clipPath: `circle(${easedProgress * 71}%)` } // 71% is roughly sqrt(0.5^2+0.5^2) to cover the diagonal
+                };
+            case 'box':
+                return {
+                    style1: {},
+                    style2: { clipPath: `inset(${50 * (1-easedProgress)}% ${50 * (1-easedProgress)}%)` }
+                };
+            case 'push':
+                return {
+                    style1: { transform: `translateX(${-100 * progress}%)`},
+                    style2: { position: 'absolute', left: `${100 * (1-progress)}%`, width: '100%' }
+                };
+            case 'flip':
+                 return {
+                    style1: { transform: `perspective(1000px) rotateX(${progress * 180}deg)`, opacity: 1 - (progress > 0.5 ? 1 : 0) },
+                    style2: { transform: `perspective(1000px) rotateX(${(1-progress) * -180}deg)`, opacity: (progress > 0.5 ? 1 : 0) }
+                };
+            case 'fade-to-black':
+                const ftbOpacity = progress < 0.5 ? progress * 2 : (1 - progress) * 2;
+                return {
+                    style1: { opacity: progress < 0.5 ? 1 : 0 },
+                    style2: { opacity: progress >= 0.5 ? 1 : 0 },
+                    ftbStyle: { opacity: ftbOpacity, zIndex: 5 },
+                };
+             case 'glitch':
+                const glitchAmount = progress > 0 && progress < 1 ? Math.random() * 15 : 0;
+                return {
+                    style1: { transform: `skewX(${glitchAmount}deg)`, opacity: 1 - progress },
+                    style2: { opacity: progress }
+                };
+
             case 'blend':
+            case 'dissolve': // Dissolve is often a synonym for blend/cross-fade
             default:
                 const opacity1 = crossfader <= 50 ? 1 : 1 - (crossfader - 50) / 50;
                 const opacity2 = crossfader >= 50 ? 1 : crossfader / 50;
@@ -71,7 +109,7 @@ export function MixOutput({ stream1, stream2, crossfader, transitionType, cinema
         }
     }
 
-    const { style1, style2 } = getTransitionStyles();
+    const { style1, style2, ftbStyle } = getTransitionStyles();
 
     return (
         <div className="relative w-full aspect-video bg-card rounded-xl shadow-lg flex items-center justify-center text-muted-foreground border-2 border-primary/50 ring-4 ring-primary/20 overflow-hidden">
@@ -85,7 +123,7 @@ export function MixOutput({ stream1, stream2, crossfader, transitionType, cinema
             {hasVideo1 && (
                 <video
                     ref={output1Ref}
-                    className={cn("absolute top-0 left-0 w-full h-full object-contain", transitionType !== 'blend' && 'transition-all duration-200')}
+                    className={cn("absolute top-0 left-0 w-full h-full object-contain", transitionType !== 'blend' && 'transition-all duration-100')}
                     style={style1}
                     playsInline
                     muted
@@ -95,17 +133,20 @@ export function MixOutput({ stream1, stream2, crossfader, transitionType, cinema
             {hasVideo2 && (
                  <video
                     ref={output2Ref}
-                    className={cn("absolute top-0 left-0 w-full h-full object-contain", transitionType !== 'blend' && 'transition-all duration-200')}
+                    className={cn("absolute top-0 left-0 w-full h-full object-contain", transitionType !== 'blend' && 'transition-all duration-100')}
                     style={style2}
                     playsInline
                     muted
                 />
             )}
+            
+            <div ref={ftbRef} className="absolute inset-0 bg-black transition-opacity" style={{...ftbStyle, opacity: ftbStyle?.opacity ?? 0}}></div>
+
 
             {cinemaMode && (
                 <>
-                    <div className="absolute top-0 left-0 w-full h-[12%] bg-black pointer-events-none" />
-                    <div className="absolute bottom-0 left-0 w-full h-[12%] bg-black pointer-events-none" />
+                    <div className="absolute top-0 left-0 w-full h-[12%] bg-black pointer-events-none z-10" />
+                    <div className="absolute bottom-0 left-0 w-full h-[12%] bg-black pointer-events-none z-10" />
                 </>
             )}
         </div>

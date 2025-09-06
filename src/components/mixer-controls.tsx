@@ -4,13 +4,13 @@ import type { FC } from 'react';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
-import { GitMerge, Blend, RectangleHorizontal, Sparkles, ArrowRightLeft, ZoomIn } from 'lucide-react';
+import { GitMerge, Blend, RectangleHorizontal, Sparkles, ArrowRightLeft, ZoomIn, Focus, AppWindow, ChevronsRightLeft, FlipVertical, Moon, Signal } from 'lucide-react';
 import { AutomatedMixingDialog } from './automated-mixing-dialog';
 import { AutomatedBpmDialog } from './automated-bpm-dialog';
 import { Slider } from './ui/slider';
 import { Input } from './ui/input';
 
-export type VideoTransitionType = 'blend' | 'wipe' | 'dissolve' | 'slide' | 'zoom' | 'tiktok';
+export type VideoTransitionType = 'blend' | 'wipe' | 'dissolve' | 'slide' | 'zoom' | 'tiktok' | 'iris' | 'box' | 'push' | 'flip' | 'fade-to-black' | 'glitch';
 
 const TikTokIcon = () => (
     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -54,10 +54,16 @@ export const MixerControls: FC<MixerControlsProps> = ({
         { type: 'slide', icon: <ArrowRightLeft />, label: 'Slide' },
         { type: 'zoom', icon: <ZoomIn />, label: 'Zoom' },
         { type: 'tiktok', icon: <TikTokIcon />, label: 'TikTok' },
+        { type: 'iris', icon: <Focus />, label: 'Iris' },
+        { type: 'box', icon: <AppWindow />, label: 'Box' },
+        { type: 'push', icon: <ChevronsRightLeft />, label: 'Push' },
+        { type: 'flip', icon: <FlipVertical />, label: 'Flip' },
+        { type: 'fade-to-black', icon: <Moon />, label: 'Fade to Black' },
+        { type: 'glitch', icon: <Signal />, label: 'Glitch' },
     ];
 
     return (
-        <div className="flex flex-col gap-4 w-full max-w-xl items-center">
+        <div className="flex flex-col gap-4 w-full max-w-2xl items-center">
             <div className="flex gap-6 items-center">
                 <div className="flex flex-col items-center gap-1">
                     <Input 
@@ -98,7 +104,7 @@ export const MixerControls: FC<MixerControlsProps> = ({
                 </div>
                 <div className="flex flex-col items-center gap-2">
                     <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">VIDEO FX</Label>
-                    <div className="flex items-center gap-2">
+                    <div className="grid grid-cols-6 gap-2">
                         {videoFxButtons.map((fx) => (
                              <Button 
                                 key={fx.type}
