@@ -44,6 +44,7 @@ export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
     const [videoUrl, setVideoUrl] = useState<string | null>(null);
     const [audioFile, setAudioFile] = useState<File | null>(null);
     const [pitch, setPitch] = useState(0);
+    const [pitchRange, setPitchRange] = useState(16);
     const [isChannelPlaying, setIsChannelPlaying] = useState(false);
     const videoRef = useRef<HTMLVideoElement>(null);
     const { toast } = useToast();
@@ -172,6 +173,8 @@ export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
         const seconds = Math.floor(timeInSeconds % 60);
         return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
     };
+    
+    const pitchRanges = [8, 10, 16, 25];
 
     return (
         <Card className={cn("flex flex-col shadow-lg", className)}>
@@ -229,11 +232,27 @@ export const VideoChannel: FC<VideoChannelProps> = ({ id, className }) => {
                         <Button variant={cuePoints.break !== null ? "default" : "outline"} size="sm" onClick={() => handleCuePointClick('break')} onContextMenu={(e) => handleCuePointRightClick('break', e)}>Break</Button>
                     </div>
                     <div className="grid gap-2">
+                         <div className="flex justify-between items-center gap-2">
+                            <Label>Pitch Range</Label>
+                            <div className='flex gap-1'>
+                            {pitchRanges.map(range => (
+                                <Button 
+                                    key={range}
+                                    size="sm"
+                                    variant={pitchRange === range ? "default" : "outline"}
+                                    onClick={() => setPitchRange(range)}
+                                    className="text-xs px-2 h-6"
+                                >
+                                    {range}%
+                                </Button>
+                            ))}
+                            </div>
+                        </div>
                         <div className="flex justify-between items-center">
                             <Label>Pitch</Label>
                             <span className="text-xs font-mono text-muted-foreground">{pitch > 0 ? '+' : ''}{pitch.toFixed(2)}%</span>
                         </div>
-                        <Slider value={[pitch]} onValueChange={v => setPitch(v[0])} max={16} min={-16} step={0.01} />
+                        <Slider value={[pitch]} onValueChange={v => setPitch(v[0])} max={pitchRange} min={-pitchRange} step={0.01} />
                     </div>
                      <div className="grid grid-cols-3 gap-2">
                         <Button variant="outline" onClick={handlePlayPause}>
