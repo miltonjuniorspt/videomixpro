@@ -244,26 +244,27 @@ export default function VideoMixProPage() {
 
 
   const handleSetSample = (padId: string) => {
-    // If sample already exists for this pad, clear it instead.
-    if (samples[padId]) {
-      handleClearSample(padId);
-      return;
-    }
-    
     // Determine active channel based on crossfader
     const activeChannelId = crossfader < 50 ? '1' : '2';
     const channelRef = activeChannelId === '1' ? channel1Ref : channel2Ref;
+    
+    const existingSample = samples[padId];
+    if (existingSample) {
+        handleClearSample(padId);
+        return;
+    }
 
     const currentTime = channelRef.current?.getCurrentTime();
+    const videoName = channelRef.current?.getVideoFileName();
 
-    if (typeof currentTime !== 'number') {
+    if (typeof currentTime !== 'number' || !videoName) {
         toast({ variant: 'destructive', title: 'Vídeo não carregado', description: `Carregue um vídeo no canal ${activeChannelId} primeiro.` });
         return;
     }
 
     setSamples(prev => ({
         ...prev,
-        [padId]: { channelId: activeChannelId, cueTime: currentTime }
+        [padId]: { channelId: activeChannelId, cueTime: currentTime, videoName: videoName }
     }));
 
     toast({ title: 'Sample Definido!', description: `${padId} atribuído ao canal ${activeChannelId} em ${currentTime.toFixed(2)}s.`});
@@ -274,6 +275,13 @@ export default function VideoMixProPage() {
       if (!sample) return;
 
       const channelRef = sample.channelId === '1' ? channel1Ref : channel2Ref;
+      const currentVideoName = channelRef.current?.getVideoFileName();
+
+      if (currentVideoName !== sample.videoName) {
+          toast({ variant: 'destructive', title: 'Vídeo Incorreto', description: `Vídeo original do sample não está carregado no Canal ${sample.channelId}.` });
+          return;
+      }
+
       channelRef.current?.seekTo(sample.cueTime);
       channelRef.current?.play();
   };

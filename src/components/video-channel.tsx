@@ -42,6 +42,7 @@ export interface VideoChannelHandle {
   getOriginalBpm: () => number | null;
   setPitch: (pitch: number) => void;
   getAudioOutputNode: () => AudioNode | null;
+  getVideoFileName: () => string | undefined;
 }
 
 const LOW_FREQ = 250;
@@ -216,6 +217,7 @@ export const VideoChannel: FC<VideoChannelProps> = forwardRef<VideoChannelHandle
         setPitch(newPitch);
       },
       getAudioOutputNode: () => finalNodeRef.current,
+      getVideoFileName: () => videoFile?.name,
     }));
 
 

@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 export interface Sample {
     channelId: '1' | '2';
     cueTime: number;
+    videoName: string;
 }
 
 interface MpcSamplerProps {
