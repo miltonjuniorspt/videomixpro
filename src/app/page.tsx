@@ -68,8 +68,14 @@ export default function VideoMixProPage() {
   }, [crossfader]);
 
   useEffect(() => {
-    setForceRender(c => c + 1);
-  }, []);
+    if (isPlaying) {
+      channel1Ref.current?.videoRef.current?.play();
+      channel2Ref.current?.videoRef.current?.play();
+    } else {
+      channel1Ref.current?.videoRef.current?.pause();
+      channel2Ref.current?.videoRef.current?.pause();
+    }
+  }, [isPlaying]);
 
   return (
     <div className="flex flex-col h-screen bg-background text-foreground font-body antialiased">
