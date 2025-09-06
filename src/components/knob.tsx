@@ -3,7 +3,7 @@
 import { Slider } from "@/components/ui/slider";
 import { Label } from "@/components/ui/label";
 
-export const Knob = ({ label, value, onChange, min = 0, max = 100 }: { label: string; value: number; onChange: (v: number) => void, min?: number, max?:number }) => {
+export const Knob = ({ label, value, onChange, min = -100, max = 100 }: { label: string; value: number; onChange: (v: number) => void, min?: number, max?:number }) => {
     const rotation = ((value - min) / (max - min)) * 270 - 135; // Map value to -135 to 135 degrees
 
     return (

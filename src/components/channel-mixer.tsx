@@ -101,9 +101,9 @@ export function ChannelMixer({
                 <div className="flex flex-col items-center gap-4">
                     <div className="flex flex-col items-center gap-4">
                         <Knob label="GAIN" value={gain1} onChange={setGain1} min={0} max={100} />
-                        <Knob label="HIGH" value={eq1.high} onChange={(v) => setEq1({...eq1, high: v})} />
-                        <Knob label="MID" value={eq1.mid} onChange={(v) => setEq1({...eq1, mid: v})} />
-                        <Knob label="LOW" value={eq1.low} onChange={(v) => setEq1({...eq1, low: v})} />
+                        <Knob label="HIGH" value={eq1.high} onChange={(v) => setEq1({...eq1, high: v})} min={-100} max={100}/>
+                        <Knob label="MID" value={eq1.mid} onChange={(v) => setEq1({...eq1, mid: v})} min={-100} max={100}/>
+                        <Knob label="LOW" value={eq1.low} onChange={(v) => setEq1({...eq1, low: v})} min={-100} max={100}/>
                     </div>
                     <VolumeFader value={volume1} onChange={setVolume1} />
                 </div>
@@ -137,9 +137,9 @@ export function ChannelMixer({
                 <div className="flex flex-col items-center gap-4">
                     <div className="flex flex-col items-center gap-4">
                         <Knob label="GAIN" value={gain2} onChange={setGain2} min={0} max={100} />
-                        <Knob label="HIGH" value={eq2.high} onChange={(v) => setEq2({...eq2, high: v})} />
-                        <Knob label="MID" value={eq2.mid} onChange={(v) => setEq2({...eq2, mid: v})} />
-                        <Knob label="LOW" value={eq2.low} onChange={(v) => setEq2({...eq2, low: v})} />
+                        <Knob label="HIGH" value={eq2.high} onChange={(v) => setEq2({...eq2, high: v})} min={-100} max={100}/>
+                        <Knob label="MID" value={eq2.mid} onChange={(v) => setEq2({...eq2, mid: v})} min={-100} max={100}/>
+                        <Knob label="LOW" value={eq2.low} onChange={(v) => setEq2({...eq2, low: v})} min={-100} max={100}/>
                     </div>
                     <VolumeFader value={volume2} onChange={setVolume2} />
                 </div>
